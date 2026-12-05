@@ -1,14 +1,67 @@
 {% extends "base.html" %}
 {% block title %}{{ illness.name }}{% endblock %}
 {% block content %}
-<h1>{{ illness.name }}</h1>
-<div class="card">
-  <p>{{ illness.description }}</p>
-  <p><b>Severity:</b> {{ illness.get_severity_level_display }}</p>
-  {% if diet_do %}<b>Do</b><ul>{% for g in diet_do %}<li>{{ g.food_item }} <span class="helptext">- {{ g.reason }}</span></li>{% endfor %}</ul>{% endif %}
-  {% if diet_dont %}<b>Don't</b><ul>{% for g in diet_dont %}<li>{{ g.food_item }} <span class="helptext">- {{ g.reason }}</span></li>{% endfor %}</ul>{% endif %}
-  {% if otc %}<b>OTC medicines</b><ul>{% for l in otc %}<li><a href="{% url 'lunas_detail' l.medicine.pk %}">{{ l.medicine.generic_name }}</a>{% if l.notes %} <span class="helptext">- {{ l.notes }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
-  {% include "includes/bookmark_button.html" with kind="illness" obj_id=illness.pk ids=bk.illness %}
+<div class="container--narrow stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Condition Guide</span>
+      <h1>{{ illness.name }}</h1>
+      <div class="card__meta" style="margin-top:6px;">
+        <span class="badge {% if illness.severity_level == 'SEVERE' %}badge--severe{% elif illness.severity_level == 'MODERATE' %}badge--moderate{% else %}badge--mild{% endif %}">
+          Severity: {{ illness.get_severity_level_display }}
+        </span>
+      </div>
+    </div>
+    <div class="page-actions">
+      {% include "includes/bookmark_button.html" with kind="illness" obj_id=illness.pk ids=bk.illness %}
+      <a class="btn btn--secondary btn--sm" href="{% url 'gabay_check' %}">Symptom checker</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card__title" style="margin-bottom:8px;">Overview</h2>
+    <p>{{ illness.description }}</p>
+
+    {% if diet_do or diet_dont %}
+    <div class="diet-grid">
+      {% if diet_do %}
+      <div class="diet-box diet-box--do">
+        <h4><span class="badge badge--do">Do</span> Recommended foods</h4>
+        <ul>
+          {% for g in diet_do %}
+            <li><strong>{{ g.food_item }}</strong> <span class="helptext">- {{ g.reason }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if diet_dont %}
+      <div class="diet-box diet-box--dont">
+        <h4><span class="badge badge--dont">Don't</span> Foods to avoid</h4>
+        <ul>
+          {% for g in diet_dont %}
+            <li><strong>{{ g.food_item }}</strong> <span class="helptext">- {{ g.reason }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if otc %}
+    <div class="otc-box">
+      <h4>OTC medicines</h4>
+      <ul>
+        {% for l in otc %}
+          <li>
+            <a href="{% url 'lunas_detail' l.medicine.pk %}"><strong>{{ l.medicine.generic_name }}</strong></a>
+            {% if l.notes %} <span class="helptext">- {{ l.notes }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  {% include "includes/disclaimer.html" %}
 </div>
-{% include "includes/disclaimer.html" %}
 {% endblock %}

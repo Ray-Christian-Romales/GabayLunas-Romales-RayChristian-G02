@@ -1,16 +1,64 @@
 {% extends "base.html" %}
 {% block title %}{{ medicine.generic_name }}{% endblock %}
 {% block content %}
-<h1>{{ medicine.generic_name }}{% if medicine.brand_name %} ({{ medicine.brand_name }}){% endif %}</h1>
-<div class="card">
-  <p><b>Active ingredient:</b> {{ medicine.active_ingredient }}</p>
-  <p><b>Dosage form:</b> {{ medicine.dosage_form }}</p>
-  <p><b>Dosage instructions:</b> {{ medicine.dosage_instructions }}</p>
-  <p><b>Contraindications:</b> {{ medicine.contraindications }}</p>
-  <p><b>FDA registration no.:</b> {{ medicine.fda_registration_no }}</p>
-  {% if links %}<p><b>Used for:</b>{% for l in links %} {{ l.illness.name }}{% if l.notes %} ({{ l.notes }}){% endif %}{% if not forloop.last %},{% endif %}{% endfor %}</p>{% endif %}
+<div class="container--narrow stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Lunas Medication Monograph</span>
+      <h1>{{ medicine.generic_name }}{% if medicine.brand_name %} ({{ medicine.brand_name }}){% endif %}</h1>
+      <div class="card__meta" style="margin-top:6px;">
+        <span class="badge badge--info">{{ medicine.dosage_form }}</span>
+        <span class="badge badge--primary">FDA Reg. {{ medicine.fda_registration_no }}</span>
+      </div>
+    </div>
+    <div class="page-actions">
+      {% include "includes/bookmark_button.html" with kind="medicine" obj_id=medicine.pk ids=bk.medicine %}
+      <a class="btn btn--secondary btn--sm" href="{% url 'lunas_list' %}">Back to Lunas</a>
+    </div>
+  </div>
+
+  <div class="card stack">
+    <dl class="dl-grid">
+      <div class="dl-item">
+        <dt>Active ingredient</dt>
+        <dd>{{ medicine.active_ingredient }}</dd>
+      </div>
+      <div class="dl-item">
+        <dt>Dosage form</dt>
+        <dd>{{ medicine.dosage_form }}</dd>
+      </div>
+      <div class="dl-item">
+        <dt>FDA registration no.</dt>
+        <dd>{{ medicine.fda_registration_no }}</dd>
+      </div>
+    </dl>
+
+    <div>
+      <h3>Dosage instructions</h3>
+      <p>{{ medicine.dosage_instructions }}</p>
+    </div>
+
+    <div class="alert alert--warning" role="note">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--color-warning);"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <div>
+        <strong>Contraindications:</strong> {{ medicine.contraindications }}
+      </div>
+    </div>
+
+    {% if links %}
+    <div>
+      <h3>Used for</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+        {% for l in links %}
+          <a class="badge badge--neutral" style="text-decoration:none;padding:6px 12px;" href="{% url 'illness_detail' l.illness.pk %}">
+            {{ l.illness.name }}{% if l.notes %} ({{ l.notes }}){% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% include "includes/disclaimer.html" %}
 </div>
-{% include "includes/bookmark_button.html" with kind="medicine" obj_id=medicine.pk ids=bk.medicine %}
-{% include "includes/disclaimer.html" %}
-<a href="{% url 'lunas_list' %}">Back to Lunas</a>
 {% endblock %}

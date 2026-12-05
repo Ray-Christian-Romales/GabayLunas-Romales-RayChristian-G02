@@ -1,15 +1,55 @@
 {% extends "base.html" %}
 {% block title %}Dietary advice{% endblock %}
 {% block content %}
-<h1>Dietary advice: {{ illness.name }}</h1>
-<a class="btn" href="{% url 'diet_create' illness.pk %}">Add dietary entry</a> <a href="{% url 'illness_list' %}">Back</a>
-{% for g in items %}
-<div class="card"><b>{{ g.get_advice_type_display|upper }}</b> {{ g.food_item }} | <b>{{ g.status }}</b>
-  <p>{{ g.reason }}</p>
-  <span class="helptext">Submitted by {{ g.submitted_by.email }}</span>
-  {% if g.status == 'REJECTED' %}<div class="msg error">Rejected: {{ g.review_notes }} (edit and resubmit)</div>{% endif %}
-  <a href="{% url 'diet_edit' g.pk %}">Edit</a>
-  <form method="post" action="{% url 'diet_delete' g.pk %}" class="inline" onsubmit="return confirm('Delete this entry?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+<div class="stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Condition Nutrition</span>
+      <h1>Dietary advice: {{ illness.name }}</h1>
+      <p class="page-subtitle">Manage recommended (DO) and discouraged (DON'T) foods for this condition.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn" href="{% url 'diet_create' illness.pk %}">Add dietary entry</a>
+      <a class="btn btn--secondary" href="{% url 'illness_list' %}">Back</a>
+    </div>
+  </div>
+
+  {% if items %}
+  <div class="stack">
+    {% for g in items %}
+    <article class="card">
+      <div class="card__header">
+        <div>
+          <div class="card__meta" style="margin-bottom:6px;">
+            <span class="badge {% if g.advice_type == 'DO' %}badge--do{% else %}badge--dont{% endif %}">{{ g.get_advice_type_display|upper }}</span>
+            <span class="badge {% if g.status == 'APPROVED' %}badge--approved{% elif g.status == 'REJECTED' %}badge--rejected{% else %}badge--pending{% endif %}">{{ g.status }}</span>
+            <span class="helptext">Submitted by {{ g.submitted_by.email }}</span>
+          </div>
+          <h2 class="card__title">{{ g.food_item }}</h2>
+        </div>
+        <div class="card__actions">
+          <a class="btn btn--secondary btn--sm" href="{% url 'diet_edit' g.pk %}">Edit</a>
+          <form method="post" action="{% url 'diet_delete' g.pk %}" class="inline" onsubmit="return confirm('Delete this entry?')">
+            {% csrf_token %}
+            <button type="submit" class="link link--danger">Delete</button>
+          </form>
+        </div>
+      </div>
+
+      <p>{{ g.reason }}</p>
+
+      {% if g.status == 'REJECTED' %}
+        <div class="msg error" role="status">Rejected: {{ g.review_notes }} (edit and resubmit)</div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No dietary entries yet</h3>
+    <p>Add food recommendations or restrictions for {{ illness.name }}.</p>
+    <a class="btn" href="{% url 'diet_create' illness.pk %}">Add dietary entry</a>
+  </div>
+  {% endif %}
 </div>
-{% empty %}<p>No dietary entries yet.</p>{% endfor %}
 {% endblock %}

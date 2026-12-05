@@ -1,15 +1,57 @@
 {% extends "base.html" %}
 {% block title %}Illnesses{% endblock %}
 {% block content %}
-<h1>Illnesses</h1>
-<a class="btn" href="{% url 'illness_create' %}">Add illness</a>
-{% for i in illnesses %}
-<div class="card"><b>{{ i.name }}</b> | {{ i.get_severity_level_display }} | <b>{{ i.status }}</b>
-  <span class="helptext">Submitted by {{ i.submitted_by.email }}</span>
-  {% if i.status == 'REJECTED' %}<div class="msg error">Rejected: {{ i.review_notes }} (edit and resubmit)</div>{% endif %}
-  <a href="{% url 'illness_edit' i.pk %}">Edit</a>
-  <a href="{% url 'diet_list' i.pk %}">Dietary advice</a>
-  <form method="post" action="{% url 'illness_delete' i.pk %}" class="inline" onsubmit="return confirm('Delete this illness?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+<div class="stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Clinical Catalog</span>
+      <h1>Illnesses</h1>
+      <p class="page-subtitle">Author conditions, weighted symptom links, and dietary recovery advice.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn" href="{% url 'illness_create' %}">Add illness</a>
+    </div>
+  </div>
+
+  {% if illnesses %}
+  <div class="stack">
+    {% for i in illnesses %}
+    <article class="card">
+      <div class="card__header">
+        <div>
+          <h2 class="card__title">{{ i.name }}</h2>
+          <div class="card__meta" style="margin-top:6px;">
+            <span class="badge {% if i.severity_level == 'SEVERE' %}badge--severe{% elif i.severity_level == 'MODERATE' %}badge--moderate{% else %}badge--mild{% endif %}">
+              {{ i.get_severity_level_display }}
+            </span>
+            <span class="badge {% if i.status == 'APPROVED' %}badge--approved{% elif i.status == 'REJECTED' %}badge--rejected{% else %}badge--pending{% endif %}">
+              {{ i.status }}
+            </span>
+            <span class="helptext">Submitted by {{ i.submitted_by.email }}</span>
+          </div>
+        </div>
+        <div class="card__actions">
+          <a class="btn btn--secondary btn--sm" href="{% url 'illness_edit' i.pk %}">Edit</a>
+          <a class="btn btn--secondary btn--sm" href="{% url 'diet_list' i.pk %}">Dietary advice</a>
+          <form method="post" action="{% url 'illness_delete' i.pk %}" class="inline" onsubmit="return confirm('Delete this illness?')">
+            {% csrf_token %}
+            <button type="submit" class="link link--danger">Delete</button>
+          </form>
+        </div>
+      </div>
+
+      {% if i.status == 'REJECTED' %}
+        <div class="msg error" role="status">Rejected: {{ i.review_notes }} (edit and resubmit)</div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No illnesses yet</h3>
+    <p>Create an illness profile and link weighted symptoms for peer review.</p>
+    <a class="btn" href="{% url 'illness_create' %}">Add illness</a>
+  </div>
+  {% endif %}
 </div>
-{% empty %}<p>No illnesses yet.</p>{% endfor %}
 {% endblock %}

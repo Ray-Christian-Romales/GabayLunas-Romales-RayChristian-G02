@@ -1,23 +1,85 @@
 {% extends "base.html" %}
 {% block title %}Verification queue{% endblock %}
 {% block content %}
-<h1>Verification queue</h1>
-{% for kind, e in entries %}
-<div class="card">
-  {% if kind == 'illness' %}
-    <b>Illness: {{ e.name }}</b> | {{ e.get_severity_level_display }}<p>{{ e.description }}</p>
-  {% elif kind == 'medicine' %}
-    <b>Medicine: {{ e.generic_name }}{% if e.brand_name %} ({{ e.brand_name }}){% endif %}</b> | {{ e.dosage_form }}<p>{{ e.dosage_instructions }}</p>
-    <span class="helptext">FDA reg. {{ e.fda_registration_no }}</span>
+<div class="stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Peer Review</span>
+      <h1>Verification queue</h1>
+      <p class="page-subtitle">Review pending illnesses, OTC medicines, and dietary guidelines submitted by fellow reviewers.</p>
+    </div>
+    <div class="page-actions">
+      <span class="badge badge--warning">{{ entries|length }} pending</span>
+    </div>
+  </div>
+
+  {% if entries %}
+  <div class="stack">
+    {% for kind, e in entries %}
+    <article class="card">
+      <div class="card__header">
+        <div>
+          {% if kind == 'illness' %}
+            <div class="card__meta" style="margin-bottom:6px;">
+              <span class="badge badge--primary">Illness</span>
+              <span class="badge {% if e.severity_level == 'SEVERE' %}badge--severe{% elif e.severity_level == 'MODERATE' %}badge--moderate{% else %}badge--mild{% endif %}">
+                {{ e.get_severity_level_display }}
+              </span>
+            </div>
+            <h2 class="card__title">{{ e.name }}</h2>
+          {% elif kind == 'medicine' %}
+            <div class="card__meta" style="margin-bottom:6px;">
+              <span class="badge badge--info">Medicine</span>
+              <span class="badge badge--neutral">{{ e.dosage_form }}</span>
+              <span class="badge badge--primary">FDA Reg. {{ e.fda_registration_no }}</span>
+            </div>
+            <h2 class="card__title">{{ e.generic_name }}{% if e.brand_name %} ({{ e.brand_name }}){% endif %}</h2>
+          {% else %}
+            <div class="card__meta" style="margin-bottom:6px;">
+              <span class="badge {% if e.advice_type == 'DO' %}badge--do{% else %}badge--dont{% endif %}">Dietary {{ e.get_advice_type_display }}</span>
+              <span class="badge badge--neutral">For {{ e.illness.name }}</span>
+            </div>
+            <h2 class="card__title">{{ e.food_item }}</h2>
+          {% endif %}
+        </div>
+        <span class="helptext">Submitted by {{ e.submitted_by.email }}</span>
+      </div>
+
+      {% if kind == 'illness' %}
+        <p>{{ e.description }}</p>
+      {% elif kind == 'medicine' %}
+        <p>{{ e.dosage_instructions }}</p>
+      {% else %}
+        <p>{{ e.reason }}</p>
+      {% endif %}
+
+      <div class="card__footer" style="align-items:flex-end;">
+        <form method="post" action="{% url 'queue_approve' kind e.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--success">Approve</button>
+        </form>
+
+        <form method="post" action="{% url 'queue_reject' kind e.pk %}" style="flex:1;min-width:260px;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+          {% csrf_token %}
+          <div class="form-field" style="flex:1;min-width:200px;margin:0;">
+            <label for="notes-{{ kind }}-{{ e.pk }}" class="sr-only">Review notes</label>
+            <textarea id="notes-{{ kind }}-{{ e.pk }}" name="review_notes" rows="2" placeholder="Review notes (required to reject)" style="min-height:44px;"></textarea>
+          </div>
+          <button type="submit" class="btn btn--danger-outline">Reject</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
   {% else %}
-    <b>Dietary {{ e.get_advice_type_display }}: {{ e.food_item }}</b> for {{ e.illness.name }}<p>{{ e.reason }}</p>
+  <div class="empty-state">
+    <div class="empty-state__icon" aria-hidden="true">
+      <svg class="icon icon--lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </div>
+    <h3>Nothing to review</h3>
+    <p>All submitted clinical entries have been reviewed.</p>
+    <a class="btn btn--secondary" href="{% url 'reviewer_dashboard' %}">Back to dashboard</a>
+  </div>
   {% endif %}
-  <span class="helptext">Submitted by {{ e.submitted_by.email }}</span>
-  <form method="post" action="{% url 'queue_approve' kind e.pk %}" class="inline">{% csrf_token %}<button type="submit">Approve</button></form>
-  <form method="post" action="{% url 'queue_reject' kind e.pk %}">{% csrf_token %}
-    <textarea name="review_notes" rows="2" placeholder="Review notes (required to reject)"></textarea>
-    <button type="submit">Reject</button>
-  </form>
 </div>
-{% empty %}<p>Nothing to review.</p>{% endfor %}
 {% endblock %}
