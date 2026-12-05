@@ -1,8 +1,8 @@
 from django import forms
 from django.forms import inlineformset_factory
 
-from .models import (DietaryGuideline, Illness, IllnessMedicine, IllnessSymptom,
-                     Medicine, Symptom)
+from .models import (DietaryGuideline, Facility, Illness, IllnessMedicine,
+                     IllnessSymptom, Medicine, Symptom)
 
 
 class SymptomForm(forms.ModelForm):
@@ -95,3 +95,10 @@ class MedicineForm(forms.ModelForm):
 
 MedicineIllnessFormSet = inlineformset_factory(
     Medicine, IllnessMedicine, fields=["illness", "notes"], extra=2, can_delete=True)
+
+
+class FacilityForm(forms.ModelForm):
+    class Meta:
+        model = Facility
+        fields = ["name", "facility_type", "address", "barangay", "city",
+                  "contact_number", "has_er", "is_24_7", "is_active"]
