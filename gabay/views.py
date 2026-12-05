@@ -5,15 +5,18 @@ from django.db import transaction
 from django.db.models import Prefetch, ProtectedError, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from .forms import (DietaryGuidelineForm, EmergencyContactForm, FacilityForm,
                     IllnessForm, IllnessSymptomFormSet, MedicineForm,
                     MedicineIllnessFormSet, RejectForm, SymptomCheckForm, SymptomForm)
-from .models import (DietaryGuideline, EmergencyContact, Facility, Illness,
+from .models import (Bookmark, DietaryGuideline, EmergencyContact, Facility, Illness,
                      IllnessMedicine, Medicine, SearchLog, Symptom)
+from .utils import bookmark_ids, visible_bookmarks
 
 
 # ---------- Reviewer: symptoms ----------
@@ -526,3 +529,53 @@ def contact_delete(request, pk):
                 oldest.save(update_fields=["is_primary"])
     messages.success(request, "Emergency contact deleted.")
     return redirect("contact_list")
+
+
+# ---------- Citizen: illness detail and bookmarks ----------
+@role_required("CITIZEN")
+def illness_detail(request, pk):
+    illness = get_object_or_404(Illness.public, pk=pk)  # PENDING/REJECTED -> 404 (BR-07)
+    diet = DietaryGuideline.public.filter(illness=illness)
+    otc = IllnessMedicine.objects.filter(
+        illness=illness, medicine__in=Medicine.public.all()).select_related("medicine")
+    return render(request, "gabay/illness_detail.html", {
+        "illness": illness, "diet_do": diet.filter(advice_type="DO"),
+        "diet_dont": diet.filter(advice_type="DONT"), "otc": otc,
+        "can_bookmark": True, "bk": bookmark_ids(request.user)})
+
+
+BOOKMARK_TARGETS = {
+    "illness": (Illness.public, "illness"),
+    "medicine": (Medicine.public, "medicine"),
+    "facility": (Facility.objects.filter(is_active=True), "facility"),
+}
+
+
+@role_required("CITIZEN")
+def bookmark_list(request):
+    marks = list(visible_bookmarks(request.user))
+    return render(request, "gabay/bookmark_list.html", {
+        "illnesses": [b for b in marks if b.illness_id],
+        "medicines": [b for b in marks if b.medicine_id],
+        "facilities": [b for b in marks if b.facility_id]})
+
+
+@role_required("CITIZEN")
+@require_POST
+def bookmark_toggle(request, kind, pk):
+    if kind not in BOOKMARK_TARGETS:
+        raise Http404
+    manager, field = BOOKMARK_TARGETS[kind]
+    with transaction.atomic():
+        existing = request.user.bookmarks.filter(**{field + "_id": pk})
+        if existing.exists():
+            existing.delete()
+            messages.success(request, "Bookmark removed.")
+        else:
+            item = get_object_or_404(manager, pk=pk)  # only visible items can be saved
+            Bookmark.objects.create(user=request.user, **{field: item})
+            messages.success(request, "Bookmark saved.")
+    nxt = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        nxt = reverse("bookmark_list")
+    return redirect(nxt)

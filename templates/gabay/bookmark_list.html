@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Bookmarks{% endblock %}
+{% block content %}
+<h1>Bookmarks</h1>
+<h3>Illnesses</h3>
+{% for b in illnesses %}<div class="card"><a href="{% url 'illness_detail' b.illness.pk %}">{{ b.illness.name }}</a>
+  <form method="post" action="{% url 'bookmark_toggle' 'illness' b.illness.pk %}" class="inline">{% csrf_token %}<button type="submit" class="link">Remove</button></form></div>
+{% empty %}<p>None.</p>{% endfor %}
+<h3>Medicines</h3>
+{% for b in medicines %}<div class="card"><a href="{% url 'lunas_detail' b.medicine.pk %}">{{ b.medicine.generic_name }}</a>{% if b.medicine.brand_name %} ({{ b.medicine.brand_name }}){% endif %}
+  <form method="post" action="{% url 'bookmark_toggle' 'medicine' b.medicine.pk %}" class="inline">{% csrf_token %}<button type="submit" class="link">Remove</button></form></div>
+{% empty %}<p>None.</p>{% endfor %}
+<h3>Facilities</h3>
+{% for b in facilities %}<div class="card"><b>{{ b.facility.name }}</b> | {{ b.facility.city }}
+  <a class="btn" href="tel:{{ b.facility.contact_number|cut:' ' }}">Call {{ b.facility.contact_number }}</a>
+  <form method="post" action="{% url 'bookmark_toggle' 'facility' b.facility.pk %}" class="inline">{% csrf_token %}<button type="submit" class="link">Remove</button></form></div>
+{% empty %}<p>None.</p>{% endfor %}
+{% endblock %}
