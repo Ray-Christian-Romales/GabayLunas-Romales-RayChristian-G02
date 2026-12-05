@@ -7,6 +7,19 @@
 {% elif advisory %}
 <div class="msg warning">Consider seeing a doctor, especially if symptoms last more than a few days.</div>
 {% endif %}
+{% if red_flags %}
+<div class="card">
+  <b>Nearby emergency rooms</b>
+  {% for f in er_facilities %}
+  <p>{{ f.name }} ({{ f.barangay }}, {{ f.city }}) <a class="btn" href="tel:{{ f.contact_number|cut:' ' }}">Call {{ f.contact_number }}</a></p>
+  {% empty %}<p>No emergency rooms are saved yet. Call 911, the national emergency hotline.</p>{% endfor %}
+  {% if primary_contact %}
+  <p><b>Your emergency contact:</b> {{ primary_contact.contact_name }} ({{ primary_contact.relationship }}) <a class="btn" href="tel:{{ primary_contact.phone_number|cut:' ' }}">Call {{ primary_contact.phone_number }}</a></p>
+  {% else %}
+  <p>You have no primary emergency contact. <a href="{% url 'contact_list' %}">Add one</a></p>
+  {% endif %}
+</div>
+{% endif %}
 {% for i in results %}
 <div class="card"><h3>{{ forloop.counter }}. {{ i.name }}</h3>
   <span class="helptext">Match {{ i.match_pct }}% | {{ i.get_severity_level_display }}</span>

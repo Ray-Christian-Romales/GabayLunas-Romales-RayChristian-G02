@@ -14,7 +14,7 @@
       {% if user.is_authenticated %}
         <a href="{% url 'dashboard' %}">Dashboard</a>
         {% if user.role == 'CITIZEN' %}
-          <a href="{% url 'gabay_check' %}">Gabay</a><a href="{% url 'history' %}">History</a><a href="{% url 'lunas_list' %}">Lunas</a><a href="{% url 'facility_directory' %}">Facilities</a>
+          <a href="{% url 'gabay_check' %}">Gabay</a><a href="{% url 'history' %}">History</a><a href="{% url 'lunas_list' %}">Lunas</a><a href="{% url 'facility_directory' %}">Facilities</a><a href="{% url 'contact_list' %}">Contacts</a>
         {% else %}
           <a href="{% url 'review_queue' %}">Queue</a><a href="{% url 'symptom_list' %}">Symptoms</a><a href="{% url 'illness_list' %}">Illnesses</a><a href="{% url 'medicine_list' %}">Medicines</a><a href="{% url 'facility_list' %}">Facilities</a>
         {% endif %}
