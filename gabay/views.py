@@ -358,3 +358,28 @@ def medicine_delete(request, pk):
     get_object_or_404(Medicine, pk=pk).delete()
     messages.success(request, "Medicine deleted.")
     return redirect("medicine_list")
+
+
+# ---------- Citizen: Lunas ----------
+@role_required("CITIZEN")
+def lunas_list(request):
+    q = request.GET.get("q", "").strip()
+    medicines = Medicine.public.all()
+    if q:
+        medicines = medicines.filter(
+            Q(generic_name__icontains=q) | Q(brand_name__icontains=q) |
+            Q(medicine_links__illness__name__icontains=q,
+              medicine_links__illness__status=Illness.Status.APPROVED)).distinct()
+        last = request.user.search_logs.first()
+        if not (last and last.search_type == "MEDICINE" and last.query_text == q[:255]):
+            SearchLog.objects.create(user=request.user, search_type="MEDICINE", query_text=q[:255])
+    return render(request, "gabay/lunas_list.html",
+                  {"medicines": medicines.order_by("generic_name"), "q": q})
+
+
+@role_required("CITIZEN")
+def lunas_detail(request, pk):
+    medicine = get_object_or_404(Medicine.public, pk=pk)  # 404 unless APPROVED and OTC
+    links = medicine.medicine_links.filter(
+        illness__status=Illness.Status.APPROVED).select_related("illness")
+    return render(request, "gabay/lunas_detail.html", {"medicine": medicine, "links": links})
