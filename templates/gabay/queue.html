@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Verification queue{% endblock %}
+{% block content %}
+<h1>Verification queue</h1>
+{% for kind, e in entries %}
+<div class="card">
+  {% if kind == 'illness' %}
+    <b>Illness: {{ e.name }}</b> | {{ e.get_severity_level_display }}<p>{{ e.description }}</p>
+  {% else %}
+    <b>Dietary {{ e.get_advice_type_display }}: {{ e.food_item }}</b> for {{ e.illness.name }}<p>{{ e.reason }}</p>
+  {% endif %}
+  <span class="helptext">Submitted by {{ e.submitted_by.email }}</span>
+  <form method="post" action="{% url 'queue_approve' kind e.pk %}" class="inline">{% csrf_token %}<button type="submit">Approve</button></form>
+  <form method="post" action="{% url 'queue_reject' kind e.pk %}">{% csrf_token %}
+    <textarea name="review_notes" rows="2" placeholder="Review notes (required to reject)"></textarea>
+    <button type="submit">Reject</button>
+  </form>
+</div>
+{% empty %}<p>Nothing to review.</p>{% endfor %}
+{% endblock %}

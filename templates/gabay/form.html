@@ -11,6 +11,6 @@
     {{ formset.management_form }}{{ formset.non_form_errors }}
     {% for f in formset %}<div class="row">{{ f.as_p }}</div>{% endfor %}
   {% endif %}
-  <button type="submit">Save</button> <a href="{% url back %}">Cancel</a>
+  <button type="submit">Save</button> <a href="{% if back_arg %}{% url back back_arg %}{% else %}{% url back %}{% endif %}">Cancel</a>
 </form>
 {% endblock %}

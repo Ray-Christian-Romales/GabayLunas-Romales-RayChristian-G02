@@ -74,13 +74,13 @@ class GabayTests(Base):
 
     def test_self_approval_blocked(self):
         self.client.force_login(self.rev1)
-        self.client.post(reverse("illness_approve", args=[self.flu.pk]))
+        self.client.post(reverse("queue_approve", args=["illness", self.flu.pk]))
         self.flu.refresh_from_db()
         self.assertEqual(self.flu.status, "PENDING")
 
     def test_other_reviewer_can_approve(self):
         self.client.force_login(self.rev2)
-        self.client.post(reverse("illness_approve", args=[self.flu.pk]))
+        self.client.post(reverse("queue_approve", args=["illness", self.flu.pk]))
         self.flu.refresh_from_db()
         self.assertEqual(self.flu.status, "APPROVED")
 

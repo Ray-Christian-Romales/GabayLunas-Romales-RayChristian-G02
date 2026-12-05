@@ -1,7 +1,7 @@
 from django import forms
 from django.forms import inlineformset_factory
 
-from .models import Illness, IllnessSymptom, Symptom
+from .models import DietaryGuideline, Illness, IllnessSymptom, Symptom
 
 
 class SymptomForm(forms.ModelForm):
@@ -56,3 +56,15 @@ class SymptomCheckForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
         error_messages={"required": "Select at least one symptom."},
     )
+
+
+class RejectForm(forms.Form):
+    review_notes = forms.CharField(
+        widget=forms.Textarea,
+        error_messages={"required": "Review notes are required."})
+
+
+class DietaryGuidelineForm(forms.ModelForm):
+    class Meta:
+        model = DietaryGuideline
+        fields = ["advice_type", "food_item", "reason"]

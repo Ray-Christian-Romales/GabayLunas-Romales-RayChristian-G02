@@ -10,7 +10,14 @@
 {% for i in results %}
 <div class="card"><h3>{{ forloop.counter }}. {{ i.name }}</h3>
   <span class="helptext">Match {{ i.match_pct }}% | {{ i.get_severity_level_display }}</span>
-  <p>{{ i.description }}</p></div>
+  <p>{{ i.description }}</p>
+  {% if i.diet_do or i.diet_dont %}
+  <div class="diet">
+    {% if i.diet_do %}<b>Do</b><ul>{% for g in i.diet_do %}<li>{{ g.food_item }} <span class="helptext">- {{ g.reason }}</span></li>{% endfor %}</ul>{% endif %}
+    {% if i.diet_dont %}<b>Don't</b><ul>{% for g in i.diet_dont %}<li>{{ g.food_item }} <span class="helptext">- {{ g.reason }}</span></li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endif %}
+</div>
 {% empty %}<p>No matching illness found. Please consult a doctor.</p>{% endfor %}
 <p class="helptext">GabayLunas provides first-aid informational guidance only and is not a substitute for professional clinical medical advice.</p>
 <a class="btn" href="{% url 'gabay_check' %}">New check</a> <a href="{% url 'history' %}">History</a>

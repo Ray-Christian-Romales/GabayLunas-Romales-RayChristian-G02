@@ -2,15 +2,17 @@ from itertools import groupby
 
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import ProtectedError
+from django.db.models import Prefetch, ProtectedError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
-from .forms import IllnessForm, IllnessSymptomFormSet, SymptomCheckForm, SymptomForm
-from .models import Illness, SearchLog, Symptom
+from .forms import (DietaryGuidelineForm, IllnessForm, IllnessSymptomFormSet,
+                    RejectForm, SymptomCheckForm, SymptomForm)
+from .models import DietaryGuideline, Illness, SearchLog, Symptom
 
 
 # ---------- Reviewer: symptoms ----------
@@ -105,22 +107,6 @@ def illness_delete(request, pk):
 
 @role_required("REVIEWER")
 @require_POST
-def illness_approve(request, pk):
-    illness = get_object_or_404(Illness, pk=pk, status=Illness.Status.PENDING)
-    if illness.submitted_by_id == request.user.id:
-        messages.error(request, "Another reviewer must approve your entry.")
-    else:
-        with transaction.atomic():
-            illness.status = Illness.Status.APPROVED
-            illness.reviewed_by = request.user
-            illness.reviewed_at = timezone.now()
-            illness.save()
-        messages.success(request, "Illness approved.")
-    return redirect("illness_list")
-
-
-@role_required("REVIEWER")
-@require_POST
 def illness_reject(request, pk):
     illness = get_object_or_404(Illness, pk=pk, status=Illness.Status.PENDING)
     notes = request.POST.get("review_notes", "").strip()
@@ -202,3 +188,112 @@ def history_clear(request):
     request.user.search_logs.all().delete()
     messages.success(request, "History cleared.")
     return redirect("history")
+
+
+# ---------- Reviewer: verification queue ----------
+REVIEW_MODELS = {"illness": Illness, "diet": DietaryGuideline}  # Guide 4: add "medicine"
+
+
+def _review_model(kind):
+    model = REVIEW_MODELS.get(kind)
+    if model is None:
+        raise Http404
+    return model
+
+
+@role_required("REVIEWER")
+def review_queue(request):
+    pending = Illness.Status.PENDING
+    entries = [("illness", i) for i in
+               Illness.objects.filter(status=pending).select_related("submitted_by")]
+    entries += [("diet", g) for g in
+                DietaryGuideline.objects.filter(status=pending).select_related("illness", "submitted_by")]
+    return render(request, "gabay/queue.html", {"entries": entries})
+
+
+@role_required("REVIEWER")
+@require_POST
+def queue_approve(request, kind, pk):
+    with transaction.atomic():
+        obj = get_object_or_404(_review_model(kind).objects.select_for_update(),
+                                pk=pk, status=Illness.Status.PENDING)
+        if obj.submitted_by_id == request.user.id:
+            messages.error(request, "Another reviewer must approve your entry.")
+        else:
+            obj.status = Illness.Status.APPROVED
+            obj.reviewed_by = request.user
+            obj.reviewed_at = timezone.now()
+            obj.review_notes = ""
+            obj.save()
+            messages.success(request, "Entry approved.")
+    return redirect("review_queue")
+
+
+@role_required("REVIEWER")
+@require_POST
+def queue_reject(request, kind, pk):
+    form = RejectForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Review notes are required to reject an entry.")
+        return redirect("review_queue")
+    with transaction.atomic():
+        obj = get_object_or_404(_review_model(kind).objects.select_for_update(),
+                                pk=pk, status=Illness.Status.PENDING)
+        if obj.submitted_by_id == request.user.id:
+            messages.error(request, "Another reviewer must review your entry.")
+        else:
+            obj.status = Illness.Status.REJECTED
+            obj.reviewed_by = request.user
+            obj.reviewed_at = timezone.now()
+            obj.review_notes = form.cleaned_data["review_notes"]
+            obj.save()
+            messages.success(request, "Entry rejected with notes.")
+    return redirect("review_queue")
+
+
+# ---------- Reviewer: dietary guidelines ----------
+@role_required("REVIEWER")
+def diet_list(request, illness_pk):
+    illness = get_object_or_404(Illness, pk=illness_pk)
+    items = illness.dietary_guidelines.select_related("submitted_by")
+    return render(request, "gabay/diet_list.html", {"illness": illness, "items": items})
+
+
+def _diet_form(request, illness, guideline=None):
+    form = DietaryGuidelineForm(request.POST or None, instance=guideline)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            obj = form.save(commit=False)
+            obj.illness = illness
+            obj.submitted_by = request.user
+            obj.status = Illness.Status.PENDING
+            obj.reviewed_by = None
+            obj.reviewed_at = None
+            obj.review_notes = ""
+            obj.save()
+        messages.success(request, "Dietary entry saved and set to PENDING.")
+        return redirect("diet_list", illness_pk=illness.pk)
+    title = "Edit dietary entry" if guideline else "Add dietary entry"
+    return render(request, "gabay/form.html",
+                  {"form": form, "title": title, "back": "diet_list", "back_arg": illness.pk})
+
+
+@role_required("REVIEWER")
+def diet_create(request, illness_pk):
+    return _diet_form(request, get_object_or_404(Illness, pk=illness_pk))
+
+
+@role_required("REVIEWER")
+def diet_edit(request, pk):
+    guideline = get_object_or_404(DietaryGuideline, pk=pk)
+    return _diet_form(request, guideline.illness, guideline)
+
+
+@role_required("REVIEWER")
+@require_POST
+def diet_delete(request, pk):
+    guideline = get_object_or_404(DietaryGuideline, pk=pk)
+    illness_pk = guideline.illness_id
+    guideline.delete()
+    messages.success(request, "Dietary entry deleted.")
+    return redirect("diet_list", illness_pk=illness_pk)
