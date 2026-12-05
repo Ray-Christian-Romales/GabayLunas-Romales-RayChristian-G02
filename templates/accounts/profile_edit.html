@@ -1,11 +1,40 @@
 {% extends "base.html" %}
 {% block title %}Edit Profile{% endblock %}
 {% block content %}
-<h1>Edit profile</h1>
-<form method="post" novalidate class="card">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save changes</button>
-  <a href="{% url 'profile' %}">Cancel</a>
-</form>
+<div class="container--narrow">
+  <div class="page-header">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Account Settings</span>
+      <h1>Edit profile</h1>
+      <p class="page-subtitle">Keep your city, blood type, and medical allergies current for faster emergency triage.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--secondary" href="{% url 'profile' %}">Back to profile</a>
+    </div>
+  </div>
+
+  <form method="post" novalidate class="card form-stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    {% for field in form.visible_fields %}
+      <div class="form-field{% if field.field.widget.input_type == 'checkbox' %} form-field--checkbox{% endif %}">
+        {% if field.field.widget.input_type == 'checkbox' %}
+          {{ field }}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        {% endif %}
+        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+
+    <div class="card__actions">
+      <button type="submit" class="btn">Save changes</button>
+      <a class="btn btn--secondary" href="{% url 'profile' %}">Cancel</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

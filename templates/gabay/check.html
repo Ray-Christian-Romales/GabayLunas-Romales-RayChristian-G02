@@ -1,15 +1,78 @@
 {% extends "base.html" %}
 {% block title %}Gabay{% endblock %}
 {% block content %}
-<h1>Gabay: check your symptoms</h1>
-<form method="post" class="card" novalidate>
-  {% csrf_token %}
-  {{ form.symptoms.errors }}
-  {% for part, items in groups.items %}
-    <h3>{{ part }}</h3>
-    {% for s in items %}<label><input type="checkbox" name="symptoms" value="{{ s.pk }}"> {{ s.name }}</label><br>{% endfor %}
-  {% endfor %}
-  <p><button type="submit">Check symptoms</button></p>
-</form>
-<p class="helptext">GabayLunas provides first-aid informational guidance only and is not a substitute for professional clinical medical advice.</p>
+<div class="container--narrow">
+  <section class="hero-banner">
+    <div class="hero-banner__body">
+      <div class="hero-art-25d" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="chk-therm" x1="18" y1="10" x2="44" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <linearGradient id="chk-cap" x1="20" y1="8" x2="36" y2="20" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#0369A1"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="32" cy="57" rx="18" ry="3.5" fill="#0F172A" fill-opacity="0.12"/>
+          <g transform="rotate(28 32 32)">
+            <rect x="24" y="10" width="16" height="36" rx="8" fill="url(#chk-therm)" stroke="#94A3B8"/>
+            <path d="M24 18C24 13.5817 27.5817 10 32 10C36.4183 10 40 13.5817 40 18V20H24V18Z" fill="url(#chk-cap)"/>
+            <rect x="28" y="24" width="8" height="10" rx="2" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.2"/>
+            <circle cx="32" cy="48" r="5" fill="#14B8A6"/>
+          </g>
+          <circle cx="19" cy="44" r="9" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+          <path d="M14 44H17.5L19 40.5L21 47.5L22.5 44H24.5" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="hero-banner__copy">
+        <span class="page-header__eyebrow">Gabay Symptom Triage</span>
+        <h1>Gabay: check your symptoms</h1>
+        <p class="page-subtitle">Select every symptom you are currently experiencing, grouped by body area.</p>
+      </div>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--secondary btn--sm" href="{% url 'facility_directory' %}">ER Directory</a>
+    </div>
+  </section>
+
+  <form method="post" class="card" novalidate data-symptom-checker>
+    {% csrf_token %}
+    {{ form.symptoms.errors }}
+
+    <div class="triage-toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge--primary" data-symptom-count>0 symptoms selected</span>
+        <button type="button" class="link" data-symptom-clear hidden>Clear selection</button>
+      </div>
+      <button type="submit" class="btn btn--sm">Check symptoms</button>
+    </div>
+
+    {% for part, items in groups.items %}
+      <fieldset class="symptom-group">
+        <legend class="symptom-group__legend">
+          <span>{{ part }}</span>
+          <span class="badge badge--neutral">{{ items|length }}</span>
+        </legend>
+        <div class="symptom-grid">
+          {% for s in items %}
+            <label class="checkbox-card">
+              <input type="checkbox" name="symptoms" value="{{ s.pk }}"{% if form.symptoms.value and s.pk|stringformat:"s" in form.symptoms.value %} checked{% endif %}>
+              <span>{{ s.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+
+    <div class="card__footer">
+      <span class="helptext">Urgent warning signs are checked automatically before displaying home care guidance.</span>
+      <button type="submit" class="btn">Check symptoms</button>
+    </div>
+  </form>
+
+  {% include "includes/disclaimer.html" %}
+</div>
 {% endblock %}

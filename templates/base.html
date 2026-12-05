@@ -5,34 +5,108 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}GabayLunas{% endblock %} | GabayLunas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script defer src="{% static 'js/app.js' %}"></script>
 </head>
-<body>  
+<body class="{% block body_class %}{% endblock %}">
   <header class="topbar">
-    <a class="brand" href="/">GabayLunas</a>
-    <nav>
-      {% if user.is_authenticated %}
-        <a href="{% url 'dashboard' %}">Dashboard</a>
-        {% if user.role == 'CITIZEN' %}
-          <a href="{% url 'gabay_check' %}">Gabay</a><a href="{% url 'history' %}">History</a><a href="{% url 'lunas_list' %}">Lunas</a><a href="{% url 'facility_directory' %}">Facilities</a><a href="{% url 'contact_list' %}">Contacts</a><a href="{% url 'bookmark_list' %}">Bookmarks</a>
-        {% else %}
-          <a href="{% url 'review_queue' %}">Queue</a><a href="{% url 'symptom_list' %}">Symptoms</a><a href="{% url 'illness_list' %}">Illnesses</a><a href="{% url 'medicine_list' %}">Medicines</a><a href="{% url 'facility_list' %}">Facilities</a>
+    <div class="topbar__inner">
+      <a class="brand" href="/">
+        <span class="brand__mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M12 8v8"></path>
+            <path d="M8 12h8"></path>
+          </svg>
+        </span>
+        <span>GabayLunas</span>
+      </a>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="main-nav" class="topbar__nav" data-nav-menu aria-label="Primary">
+        {% with url_name=request.resolver_match.url_name|default:"" %}
+        <div class="nav-links">
+          {% if user.is_authenticated %}
+            <a class="nav-link{% if url_name == 'citizen_dashboard' or url_name == 'reviewer_dashboard' or url_name == 'dashboard' %} is-active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+            {% if user.role == 'CITIZEN' %}
+              <a class="nav-link{% if url_name == 'gabay_check' or url_name == 'gabay_results' %} is-active{% endif %}" href="{% url 'gabay_check' %}">Gabay</a>
+              <a class="nav-link{% if url_name == 'history' %} is-active{% endif %}" href="{% url 'history' %}">History</a>
+              <a class="nav-link{% if url_name == 'lunas_list' or url_name == 'lunas_detail' %} is-active{% endif %}" href="{% url 'lunas_list' %}">Lunas</a>
+              <a class="nav-link{% if url_name == 'facility_directory' %} is-active{% endif %}" href="{% url 'facility_directory' %}">Facilities</a>
+              <a class="nav-link{% if 'contact' in url_name %} is-active{% endif %}" href="{% url 'contact_list' %}">Contacts</a>
+              <a class="nav-link{% if url_name == 'bookmark_list' %} is-active{% endif %}" href="{% url 'bookmark_list' %}">Bookmarks</a>
+            {% else %}
+              <a class="nav-link{% if url_name == 'review_queue' %} is-active{% endif %}" href="{% url 'review_queue' %}">Queue</a>
+              <a class="nav-link{% if 'symptom' in url_name %} is-active{% endif %}" href="{% url 'symptom_list' %}">Symptoms</a>
+              <a class="nav-link{% if 'illness' in url_name or 'diet' in url_name %} is-active{% endif %}" href="{% url 'illness_list' %}">Illnesses</a>
+              <a class="nav-link{% if 'medicine' in url_name %} is-active{% endif %}" href="{% url 'medicine_list' %}">Medicines</a>
+              <a class="nav-link{% if 'facility' in url_name %} is-active{% endif %}" href="{% url 'facility_list' %}">Facilities</a>
+            {% endif %}
+            <a class="nav-link{% if 'profile' in url_name %} is-active{% endif %}" href="{% url 'profile' %}">Profile</a>
+          {% else %}
+            <a class="nav-link{% if url_name == 'facility_directory' %} is-active{% endif %}" href="{% url 'facility_directory' %}">Facilities</a>
+            <a class="nav-link{% if url_name == 'login' %} is-active{% endif %}" href="{% url 'login' %}">Log in</a>
+            <a class="nav-link{% if url_name == 'register' %} is-active{% endif %}" href="{% url 'register' %}">Register</a>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated %}
+          <span class="nav-divider" aria-hidden="true"></span>
+          <div class="nav-user">
+            <span class="who" title="{{ user.email }}">{{ user.email }}</span>
+            <form method="post" action="{% url 'logout' %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="link link--danger">Log out</button>
+            </form>
+          </div>
         {% endif %}
-        <a href="{% url 'profile' %}">Profile</a>
-        <span class="who">{{ user.email }}</span>
-        <form method="post" action="{% url 'logout' %}" class="inline">
-          {% csrf_token %}<button type="submit" class="link">Log out</button>
-        </form>
-      {% else %}
-        <a href="{% url 'facility_directory' %}">Facilities</a>
-        <a href="{% url 'login' %}">Log in</a>
-        <a href="{% url 'register' %}">Register</a>
-      {% endif %}
-    </nav>
+        {% endwith %}
+      </nav>
+    </div>
   </header>
-  <main class="container">
-    {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
-    {% block content %}{% endblock %}
+
+  <main class="main-shell">
+    {% block shell %}
+    <div class="container">
+      {% if messages %}
+      <div class="messages-stack" aria-live="polite">
+        {% for message in messages %}
+          <div class="msg {{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+    {% endblock %}
   </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div>
+        <strong>GabayLunas</strong> &middot; Philippine Community Health Triage, OTC Guide &amp; Facility Directory
+      </div>
+      <div class="site-footer__links">
+        <a href="{% url 'facility_directory' %}">Facilities Directory</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+          <a href="{% url 'profile' %}">Profile</a>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+        <span>Emergency Hotline: <a href="tel:911"><strong>911</strong></a></span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

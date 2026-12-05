@@ -1,18 +1,76 @@
 {% extends "base.html" %}
 {% block title %}Bookmarks{% endblock %}
 {% block content %}
-<h1>Bookmarks</h1>
-<h3>Illnesses</h3>
-{% for b in illnesses %}<div class="card"><a href="{% url 'illness_detail' b.illness.pk %}">{{ b.illness.name }}</a>
-  <form method="post" action="{% url 'bookmark_toggle' 'illness' b.illness.pk %}" class="inline">{% csrf_token %}<button type="submit" class="link">Remove</button></form></div>
-{% empty %}<p>None.</p>{% endfor %}
-<h3>Medicines</h3>
-{% for b in medicines %}<div class="card"><a href="{% url 'lunas_detail' b.medicine.pk %}">{{ b.medicine.generic_name }}</a>{% if b.medicine.brand_name %} ({{ b.medicine.brand_name }}){% endif %}
-  <form method="post" action="{% url 'bookmark_toggle' 'medicine' b.medicine.pk %}" class="inline">{% csrf_token %}<button type="submit" class="link">Remove</button></form></div>
-{% empty %}<p>None.</p>{% endfor %}
-<h3>Facilities</h3>
-{% for b in facilities %}<div class="card"><b>{{ b.facility.name }}</b> | {{ b.facility.city }}
-  <a class="btn" href="tel:{{ b.facility.contact_number|cut:' ' }}">Call {{ b.facility.contact_number }}</a>
-  <form method="post" action="{% url 'bookmark_toggle' 'facility' b.facility.pk %}" class="inline">{% csrf_token %}<button type="submit" class="link">Remove</button></form></div>
-{% empty %}<p>None.</p>{% endfor %}
+<div class="container--narrow stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Saved Health Reference</span>
+      <h1>Bookmarks</h1>
+      <p class="page-subtitle">Quick access to conditions, OTC medicines, and health facilities you saved.</p>
+    </div>
+  </div>
+
+  <section class="stack" style="gap:12px;">
+    <div class="section-header" style="margin:0;">
+      <h2>Illnesses</h2>
+      <span class="badge badge--neutral">{{ illnesses|length }}</span>
+    </div>
+    {% for b in illnesses %}
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <a href="{% url 'illness_detail' b.illness.pk %}" style="font-weight:700;font-size:1rem;">{{ b.illness.name }}</a>
+        <form method="post" action="{% url 'bookmark_toggle' 'illness' b.illness.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="link link--danger">Remove</button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="card card--muted"><p class="helptext">No bookmarked illnesses yet.</p></div>
+    {% endfor %}
+  </section>
+
+  <section class="stack" style="gap:12px;">
+    <div class="section-header" style="margin:0;">
+      <h2>Medicines</h2>
+      <span class="badge badge--neutral">{{ medicines|length }}</span>
+    </div>
+    {% for b in medicines %}
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <a href="{% url 'lunas_detail' b.medicine.pk %}" style="font-weight:700;font-size:1rem;">{{ b.medicine.generic_name }}</a>
+          {% if b.medicine.brand_name %}<span class="helptext" style="display:inline;"> ({{ b.medicine.brand_name }})</span>{% endif %}
+        </div>
+        <form method="post" action="{% url 'bookmark_toggle' 'medicine' b.medicine.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="link link--danger">Remove</button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="card card--muted"><p class="helptext">No bookmarked medicines yet.</p></div>
+    {% endfor %}
+  </section>
+
+  <section class="stack" style="gap:12px;">
+    <div class="section-header" style="margin:0;">
+      <h2>Facilities</h2>
+      <span class="badge badge--neutral">{{ facilities|length }}</span>
+    </div>
+    {% for b in facilities %}
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <strong>{{ b.facility.name }}</strong>
+          <div class="helptext">{{ b.facility.city }}</div>
+        </div>
+        <div class="card__actions">
+          <a class="btn btn--sm" href="tel:{{ b.facility.contact_number|cut:' ' }}">Call {{ b.facility.contact_number }}</a>
+          <form method="post" action="{% url 'bookmark_toggle' 'facility' b.facility.pk %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="link link--danger">Remove</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card card--muted"><p class="helptext">No bookmarked facilities yet.</p></div>
+    {% endfor %}
+  </section>
+</div>
 {% endblock %}

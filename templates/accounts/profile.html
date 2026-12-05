@@ -1,17 +1,103 @@
 {% extends "base.html" %}
 {% block title %}My Profile{% endblock %}
 {% block content %}
-<h1>My profile</h1>
-<div class="card">
-  <dl>
-    <dt>Name</dt><dd>{{ user.first_name }} {{ user.last_name }}</dd>
-    <dt>Email</dt><dd>{{ user.email }}</dd>
-    <dt>Role</dt><dd>{{ user.get_role_display }}</dd>
-    <dt>Contact number</dt><dd>{{ user.contact_number|default:"Not set" }}</dd>
-    <dt>City</dt><dd>{{ user.city|default:"Not set" }}</dd>
-    <dt>Blood type</dt><dd>{{ user.blood_type|default:"Not set" }}</dd>
-    <dt>Allergies</dt><dd>{{ user.medical_allergies|default:"Not set" }}</dd>
-  </dl>
-  <a class="btn" href="{% url 'profile_edit' %}">Edit profile</a>
+<div class="workspace">
+  <aside class="workspace-rail" aria-label="Account navigation">
+    <div class="workspace-rail__profile">
+      <div class="avatar-circle" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</div>
+      <div>
+        <div class="workspace-rail__name">{{ user.first_name }} {{ user.last_name }}</div>
+        <div class="workspace-rail__role">{{ user.get_role_display }}</div>
+      </div>
+    </div>
+    <nav class="rail-nav">
+      <a class="rail-link" href="{% url 'dashboard' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="rail-link is-active" href="{% url 'profile' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>My profile</span>
+      </a>
+      <a class="rail-link" href="{% url 'profile_edit' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        <span>Edit profile</span>
+      </a>
+      {% if user.role == 'CITIZEN' %}
+      <a class="rail-link" href="{% url 'contact_list' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        <span>ICE contacts</span>
+      </a>
+      <a class="rail-link" href="{% url 'bookmark_list' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+        <span>Bookmarks</span>
+      </a>
+      {% else %}
+      <a class="rail-link" href="{% url 'review_queue' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        <span>Verification queue</span>
+      </a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <div class="workspace-main stack">
+    <div class="page-header" style="margin-bottom: 0;">
+      <div class="page-header__copy">
+        <span class="page-header__eyebrow">Account &amp; Health Record</span>
+        <h1>My profile</h1>
+        <p class="page-subtitle">Personal contact details and medical context used to personalize emergency guidance.</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn" href="{% url 'profile_edit' %}">Edit profile</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="avatar-circle avatar-circle--lg" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</div>
+          <div>
+            <h2 style="margin-bottom:4px;">{{ user.first_name }} {{ user.last_name }}</h2>
+            <div class="card__meta">
+              <span>{{ user.email }}</span>
+              <span class="badge badge--primary">{{ user.get_role_display }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <dl class="dl-grid">
+        <div class="dl-item">
+          <dt>Name</dt>
+          <dd>{{ user.first_name }} {{ user.last_name }}</dd>
+        </div>
+        <div class="dl-item">
+          <dt>Email</dt>
+          <dd>{{ user.email }}</dd>
+        </div>
+        <div class="dl-item">
+          <dt>Role</dt>
+          <dd>{{ user.get_role_display }}</dd>
+        </div>
+        <div class="dl-item">
+          <dt>Contact number</dt>
+          <dd>{{ user.contact_number|default:"Not set" }}</dd>
+        </div>
+        <div class="dl-item">
+          <dt>City</dt>
+          <dd>{{ user.city|default:"Not set" }}</dd>
+        </div>
+        <div class="dl-item">
+          <dt>Blood type</dt>
+          <dd>{{ user.blood_type|default:"Not set" }}</dd>
+        </div>
+        <div class="dl-item" style="grid-column: 1 / -1;">
+          <dt>Allergies</dt>
+          <dd>{{ user.medical_allergies|default:"Not set" }}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
 </div>
 {% endblock %}

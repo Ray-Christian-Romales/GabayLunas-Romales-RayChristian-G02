@@ -1,9 +1,64 @@
 {% extends "base.html" %}
 {% block title %}Page not found{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>404 – Page not found</h1>
-  <p>The page or record you requested could not be found.</p>
-  <p><a class="btn" href="/">Back to home</a></p>
-</div>
+<section class="error-hero" aria-labelledby="error-404-title">
+  <div class="error-hero__art" aria-hidden="true">
+    <svg viewBox="0 0 280 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="e404-bg" x1="20" y1="16" x2="260" y2="164" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E0F2FE"/>
+          <stop offset="55%" stop-color="#F0FDFA"/>
+          <stop offset="100%" stop-color="#CCFBF1"/>
+        </linearGradient>
+        <linearGradient id="e404-clinic" x1="78" y1="38" x2="188" y2="146" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#E2E8F0"/>
+        </linearGradient>
+        <linearGradient id="e404-roof" x1="68" y1="36" x2="196" y2="70" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#14B8A6"/>
+          <stop offset="100%" stop-color="#0F766E"/>
+        </linearGradient>
+        <linearGradient id="e404-compass" x1="166" y1="84" x2="228" y2="146" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#0369A1"/>
+        </linearGradient>
+        <radialGradient id="e404-shadow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" stop-color="#0F172A" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect x="16" y="14" width="248" height="152" rx="24" fill="url(#e404-bg)"/>
+      <ellipse cx="140" cy="148" rx="92" ry="12" fill="url(#e404-shadow)"/>
+      <!-- 2.5D Clinic Card -->
+      <rect x="74" y="54" width="114" height="86" rx="14" fill="url(#e404-clinic)" stroke="#CBD5E1" stroke-width="1.5"/>
+      <path d="M68 58C68 48 76 40 86 40H176C186 40 194 48 194 58V66H68V58Z" fill="url(#e404-roof)"/>
+      <rect x="108" y="45" width="46" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.92"/>
+      <path d="M131 48V56M127 52H135" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- Clinic Windows & Door -->
+      <rect x="88" y="78" width="22" height="18" rx="5" fill="#BAE6FD"/>
+      <rect x="152" y="78" width="22" height="18" rx="5" fill="#BAE6FD"/>
+      <rect x="118" y="92" width="26" height="48" rx="6" fill="#0F766E"/>
+      <circle cx="139" cy="116" r="2.5" fill="#99F6E4"/>
+      <!-- 2.5D Medical Compass Badge -->
+      <circle cx="198" cy="116" r="32" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2"/>
+      <circle cx="198" cy="116" r="25" fill="url(#e404-compass)"/>
+      <circle cx="198" cy="116" r="19" fill="#F0F9FF"/>
+      <path d="M207 107L201 121L189 125L195 111L207 107Z" fill="#0F766E"/>
+      <path d="M207 107L201 121L195 111L207 107Z" fill="#14B8A6"/>
+      <circle cx="198" cy="116" r="3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+      <!-- Floating Care Pill -->
+      <g transform="rotate(-24 58 92)">
+        <rect x="42" y="84" width="32" height="15" rx="7.5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+        <path d="M42 91.5C42 87.3579 45.3579 84 49.5 84H58V99H49.5C45.3579 99 42 95.6421 42 91.5Z" fill="#14B8A6"/>
+      </g>
+    </svg>
+  </div>
+  <span class="badge badge--neutral">Error 404</span>
+  <h1 id="error-404-title">Page not found</h1>
+  <p>The health record, guide, or page you requested could not be found or is no longer available.</p>
+  <div class="error-hero__actions">
+    <a class="btn" href="/">Back to home</a>
+    <a class="btn btn--secondary" href="{% url 'facility_directory' %}">Facilities directory</a>
+  </div>
+</section>
 {% endblock %}

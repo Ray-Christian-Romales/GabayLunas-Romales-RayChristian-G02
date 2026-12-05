@@ -1,6 +1,19 @@
 {% if can_bookmark %}
-<form method="post" action="{% url 'bookmark_toggle' kind obj_id %}" class="inline">{% csrf_token %}
+<form method="post" action="{% url 'bookmark_toggle' kind obj_id %}" class="inline">
+  {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
-  <button type="submit" class="link">{% if obj_id in ids %}Remove bookmark{% else %}Bookmark{% endif %}</button>
+  <button type="submit" class="btn-bookmark{% if obj_id in ids %} is-saved{% endif %}">
+    {% if obj_id in ids %}
+      <svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>Remove bookmark</span>
+    {% else %}
+      <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>Bookmark</span>
+    {% endif %}
+  </button>
 </form>
 {% endif %}
