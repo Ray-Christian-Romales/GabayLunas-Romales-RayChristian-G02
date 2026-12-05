@@ -6,11 +6,11 @@
   {% csrf_token %}
   {{ form.as_p }}
   {% if formset %}
-    <h3>Symptoms and weights</h3>
-    <p class="helptext">Weight: 1 rare, 2 occasional, 3 common. Tick Delete to remove a row.</p>
+    <h3>{{ formset_title|default:"Symptoms and weights" }}</h3>
+    {% if not formset_title %}<p class="helptext">Weight: 1 rare, 2 occasional, 3 common. Tick Delete to remove a row.</p>{% endif %}
     {{ formset.management_form }}{{ formset.non_form_errors }}
     {% for f in formset %}<div class="row">{{ f.as_p }}</div>{% endfor %}
   {% endif %}
-  <button type="submit">Save</button> <a href="{% url back %}">Cancel</a>
+  <button type="submit">Save</button> <a href="{% if back_arg %}{% url back back_arg %}{% else %}{% url back %}{% endif %}">Cancel</a>
 </form>
 {% endblock %}

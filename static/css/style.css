@@ -174,3 +174,5 @@ a.card {
   background: #fff4d6; 
   color: #6b4e00; 
 }
+.diet ul { margin: 4px 0 10px; padding-left: 20px; }
+.otc ul { margin: 4px 0 10px; padding-left: 20px; }

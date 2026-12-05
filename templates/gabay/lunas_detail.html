@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.generic_name }}{% endblock %}
+{% block content %}
+<h1>{{ medicine.generic_name }}{% if medicine.brand_name %} ({{ medicine.brand_name }}){% endif %}</h1>
+<div class="card">
+  <p><b>Active ingredient:</b> {{ medicine.active_ingredient }}</p>
+  <p><b>Dosage form:</b> {{ medicine.dosage_form }}</p>
+  <p><b>Dosage instructions:</b> {{ medicine.dosage_instructions }}</p>
+  <p><b>Contraindications:</b> {{ medicine.contraindications }}</p>
+  <p><b>FDA registration no.:</b> {{ medicine.fda_registration_no }}</p>
+  {% if links %}<p><b>Used for:</b>{% for l in links %} {{ l.illness.name }}{% if l.notes %} ({{ l.notes }}){% endif %}{% if not forloop.last %},{% endif %}{% endfor %}</p>{% endif %}
+</div>
+{% include "includes/bookmark_button.html" with kind="medicine" obj_id=medicine.pk ids=bk.medicine %}
+{% include "includes/disclaimer.html" %}
+<a href="{% url 'lunas_list' %}">Back to Lunas</a>
+{% endblock %}

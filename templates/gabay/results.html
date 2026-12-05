@@ -7,10 +7,37 @@
 {% elif advisory %}
 <div class="msg warning">Consider seeing a doctor, especially if symptoms last more than a few days.</div>
 {% endif %}
+{% if red_flags %}
+<div class="card">
+  <b>Nearby emergency rooms</b>
+  {% for f in er_facilities %}
+  <p>{{ f.name }} ({{ f.barangay }}, {{ f.city }}) <a class="btn" href="tel:{{ f.contact_number|cut:' ' }}">Call {{ f.contact_number }}</a></p>
+  {% empty %}<p>No emergency rooms are saved yet. Call 911, the national emergency hotline.</p>{% endfor %}
+  {% if primary_contact %}
+  <p><b>Your emergency contact:</b> {{ primary_contact.contact_name }} ({{ primary_contact.relationship }}) <a class="btn" href="tel:{{ primary_contact.phone_number|cut:' ' }}">Call {{ primary_contact.phone_number }}</a></p>
+  {% else %}
+  <p>You have no primary emergency contact. <a href="{% url 'contact_list' %}">Add one</a></p>
+  {% endif %}
+</div>
+{% endif %}
 {% for i in results %}
 <div class="card"><h3>{{ forloop.counter }}. {{ i.name }}</h3>
   <span class="helptext">Match {{ i.match_pct }}% | {{ i.get_severity_level_display }}</span>
-  <p>{{ i.description }}</p></div>
+  <p>{{ i.description }}</p>
+  {% if i.diet_do or i.diet_dont %}
+  <div class="diet">
+    {% if i.diet_do %}<b>Do</b><ul>{% for g in i.diet_do %}<li>{{ g.food_item }} <span class="helptext">- {{ g.reason }}</span></li>{% endfor %}</ul>{% endif %}
+    {% if i.diet_dont %}<b>Don't</b><ul>{% for g in i.diet_dont %}<li>{{ g.food_item }} <span class="helptext">- {{ g.reason }}</span></li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endif %}
+  {% if not red_flags and i.otc_links %}
+  <div class="otc"><b>OTC medicines</b>
+    <ul>{% for l in i.otc_links %}<li><a href="{% url 'lunas_detail' l.medicine.pk %}">{{ l.medicine.generic_name }}</a>{% if l.medicine.brand_name %} ({{ l.medicine.brand_name }}){% endif %}{% if l.notes %} <span class="helptext">- {{ l.notes }}</span>{% endif %}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <a href="{% url 'illness_detail' i.pk %}">Details</a>
+  {% include "includes/bookmark_button.html" with kind="illness" obj_id=i.pk ids=bk.illness %}
+</div>
 {% empty %}<p>No matching illness found. Please consult a doctor.</p>{% endfor %}
 <p class="helptext">GabayLunas provides first-aid informational guidance only and is not a substitute for professional clinical medical advice.</p>
 <a class="btn" href="{% url 'gabay_check' %}">New check</a> <a href="{% url 'history' %}">History</a>
