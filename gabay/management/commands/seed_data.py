@@ -187,3 +187,111 @@ FACILITIES = [
     fac("Banilad Family Clinic (sample)", "CLINIC", "Sample address (verify)", "Banilad", "Mandaue City", "(032) VERIFY-14"),
     fac("Basak Community Clinic (sample)", "CLINIC", "Sample address (verify)", "Basak", "Lapu-Lapu City", "(032) VERIFY-15"),
 ]
+
+
+def fill(obj, **values):
+    for key, value in values.items():
+        setattr(obj, key, value)
+
+
+class Command(BaseCommand):
+    help = "Seed GabayLunas demo content (idempotent). Removes temporary demo rows first."
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        User = get_user_model()
+        try:
+            r1 = User.objects.get(email=REVIEWER_1)
+            r2 = User.objects.get(email=REVIEWER_2)
+        except User.DoesNotExist:
+            raise CommandError("Create reviewer1@example.com and reviewer2@example.com first.")
+        removed = self.cleanup()
+        symptoms = self.seed_symptoms()
+        meds = self.seed_medicines(r1, r2)
+        self.seed_illnesses(r1, r2, symptoms, meds)
+        self.seed_facilities()
+        self.report(removed)
+
+    def review(self, status, r1, r2, notes=""):
+        data = {"status": status, "submitted_by": r1, "reviewed_by": None,
+                "reviewed_at": None, "review_notes": ""}
+        if status != "PENDING":
+            data.update(reviewed_by=r2, reviewed_at=timezone.now(), review_notes=notes)
+        return data
+
+    def cleanup(self):
+        removed = Medicine.objects.filter(fda_registration_no__startswith="DEMO").delete()[0]
+        removed += Facility.objects.filter(name__startswith="Demo").delete()[0]
+        for name in DUMMY_NAMES:
+            removed += Symptom.objects.filter(name__iexact=name).delete()[0]
+            removed += Illness.objects.filter(name__iexact=name).delete()[0]
+        return removed
+
+    def seed_symptoms(self):
+        out = {}
+        for name, part, warning in SYMPTOMS:
+            obj = Symptom.objects.filter(name__iexact=name).first() or Symptom()
+            fill(obj, name=name, body_part=part, is_red_flag=bool(warning),
+                 red_flag_message=warning or "")
+            obj.save()
+            out[name] = obj
+        return out
+
+    def seed_medicines(self, r1, r2):
+        out = {}
+        for m in MEDICINES + EXTRA_MEDICINES:
+            obj = (Medicine.objects.filter(generic_name=m["generic_name"], brand_name=m["brand_name"],
+                                           dosage_form=m["dosage_form"]).first() or Medicine())
+            fill(obj, generic_name=m["generic_name"], brand_name=m["brand_name"],
+                 dosage_form=m["dosage_form"], active_ingredient=m["active_ingredient"],
+                 dosage_instructions=DOSE, contraindications=m["contraindications"],
+                 fda_registration_no=m["fda_registration_no"], is_otc=True,
+                 **self.review(m["status"], r1, r2, m["notes"]))
+            obj.save()
+            out[m["key"]] = obj
+        return out
+
+    def seed_illnesses(self, r1, r2, symptoms, meds):
+        for d in ILLNESSES + [PENDING_ILLNESS]:
+            obj = Illness.objects.filter(name__iexact=d["name"]).first() or Illness()
+            fill(obj, name=d["name"], description=d["description"], severity_level=d["severity"],
+                 **self.review(d["status"], r1, r2, d["notes"]))
+            obj.save()
+            obj.illness_links.all().delete()
+            IllnessSymptom.objects.bulk_create(
+                [IllnessSymptom(illness=obj, symptom=symptoms[s], match_weight=w) for s, w in d["symptoms"]])
+            obj.dietary_guidelines.all().delete()
+            for status, rows in (("APPROVED", d["diet"]), ("PENDING", d["pending_diet"])):
+                for kind, item, reason in rows:
+                    DietaryGuideline.objects.create(illness=obj, advice_type=kind, food_item=item,
+                                                    reason=reason, **self.review(status, r1, r2))
+            obj.illness_medicines.all().delete()
+            IllnessMedicine.objects.bulk_create(
+                [IllnessMedicine(illness=obj, medicine=meds[k], notes=n) for k, n in d["meds"]])
+
+    def seed_facilities(self):
+        for f in FACILITIES:
+            obj = Facility.objects.filter(name=f["name"], city=f["city"]).first() or Facility()
+            fill(obj, is_active=True, **f)
+            obj.save()
+
+    def report(self, removed):
+        out, style = self.stdout.write, self.style
+        out(style.SUCCESS("Seed complete. Removed %d temporary row(s) (including linked rows)." % removed))
+        for model, label in ((Illness, "Illnesses"), (Medicine, "Medicines"), (DietaryGuideline, "Dietary entries")):
+            counts = {s: model.objects.filter(status=s).count() for s in ("APPROVED", "PENDING", "REJECTED")}
+            out("  %s: %d approved, %d pending, %d rejected" % (label, *counts.values()))
+        out("  Symptoms: %d (%d red flag)" % (Symptom.objects.count(), Symptom.objects.filter(is_red_flag=True).count()))
+        out("  Facilities: %d active, %d with ER" % (Facility.objects.filter(is_active=True).count(),
+                                                  Facility.objects.filter(has_er=True).count()))
+        todo = Medicine.objects.filter(fda_registration_no__startswith="VERIFY")
+        if todo:
+            out(style.WARNING("FDA numbers to verify before Dec 11, 2026: %d" % todo.count()))
+            for m in todo:
+                out("  %s (%s) %s -> %s" % (m.generic_name, m.brand_name or "generic", m.dosage_form, m.fda_registration_no))
+        flagged = Facility.objects.filter(Q(contact_number__contains="VERIFY") | Q(name__icontains="(sample)")
+                                          | Q(address__icontains="(verify)"))
+        if flagged:
+            out(style.WARNING("Facilities to verify before Dec 11, 2026: %d" % flagged.count()))
+            for f in flagged:
+                out("  %s | %s | %s" % (f.name, f.address, f.contact_number))
