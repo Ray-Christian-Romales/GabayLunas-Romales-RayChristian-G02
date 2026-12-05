@@ -179,8 +179,17 @@ def gabay_results(request):
     red_flags = list(Symptom.objects.filter(pk__in=ids, is_red_flag=True))
     results = _match(ids, include_otc=not red_flags)
     advisory = bool(results) and not red_flags and results[0].severity_level == "MODERATE"
-    return render(request, "gabay/results.html",
-                  {"results": results, "red_flags": red_flags, "advisory": advisory})
+    er_facilities, primary_contact = [], None
+    if red_flags:  # URGENT help (BR-13, ISS-03); OTC stays hidden
+        er_facilities = list(Facility.objects.filter(is_active=True, has_er=True))
+        city = (getattr(request.user, "city", "") or "").strip().lower()
+        if city:
+            er_facilities.sort(key=lambda f: f.city.lower() != city)
+        primary_contact = request.user.emergency_contacts.filter(is_primary=True).first()
+    return render(request, "gabay/results.html", {
+        "results": results, "red_flags": red_flags, "advisory": advisory,
+        "er_facilities": er_facilities, "primary_contact": primary_contact,
+    })
 
 
 @role_required("CITIZEN")
