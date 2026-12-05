@@ -1,6 +1,32 @@
 (function () {
   "use strict";
 
+  // Clinical Light / Dark theme toggle
+  var themeToggle = document.querySelector("[data-theme-toggle]");
+  var root = document.documentElement;
+  var applyTheme = function (theme) {
+    root.setAttribute("data-theme", theme);
+    if (themeToggle) {
+      var isDark = theme === "dark";
+      themeToggle.setAttribute("aria-pressed", isDark ? "true" : "false");
+      themeToggle.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+  };
+
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      var nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem("gabaylunas-theme", nextTheme);
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    });
+  }
+
   // Responsive mobile navigation toggle
   var toggle = document.querySelector("[data-nav-toggle]");
   var nav = document.querySelector("[data-nav-menu]");
