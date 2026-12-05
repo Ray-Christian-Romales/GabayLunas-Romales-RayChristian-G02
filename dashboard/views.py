@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from accounts.decorators import DASHBOARD_BY_ROLE, role_required
-from gabay.models import DietaryGuideline, Illness
+from gabay.models import DietaryGuideline, Illness, Medicine
 
 
 @login_required
@@ -21,4 +21,5 @@ def reviewer_dashboard(request):
     return render(request, "dashboard/reviewer.html", {
         "pending_illnesses": Illness.objects.filter(status=pending).count(),
         "pending_diet": DietaryGuideline.objects.filter(status=pending).count(),
+        "pending_medicines": Medicine.objects.filter(status=pending).count(),
     })
