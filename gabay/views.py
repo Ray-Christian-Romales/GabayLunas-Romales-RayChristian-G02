@@ -198,7 +198,7 @@ def history_clear(request):
 
 
 # ---------- Reviewer: verification queue ----------
-REVIEW_MODELS = {"illness": Illness, "diet": DietaryGuideline}  # Guide 4: add "medicine"
+REVIEW_MODELS = {"illness": Illness, "diet": DietaryGuideline, "medicine": Medicine}
 
 
 def _review_model(kind):
@@ -215,6 +215,8 @@ def review_queue(request):
                Illness.objects.filter(status=pending).select_related("submitted_by")]
     entries += [("diet", g) for g in
                 DietaryGuideline.objects.filter(status=pending).select_related("illness", "submitted_by")]
+    entries += [("medicine", m) for m in
+                Medicine.objects.filter(status=pending).select_related("submitted_by")]
     return render(request, "gabay/queue.html", {"entries": entries})
 
 

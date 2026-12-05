@@ -6,6 +6,9 @@
 <div class="card">
   {% if kind == 'illness' %}
     <b>Illness: {{ e.name }}</b> | {{ e.get_severity_level_display }}<p>{{ e.description }}</p>
+  {% elif kind == 'medicine' %}
+    <b>Medicine: {{ e.generic_name }}{% if e.brand_name %} ({{ e.brand_name }}){% endif %}</b> | {{ e.dosage_form }}<p>{{ e.dosage_instructions }}</p>
+    <span class="helptext">FDA reg. {{ e.fda_registration_no }}</span>
   {% else %}
     <b>Dietary {{ e.get_advice_type_display }}: {{ e.food_item }}</b> for {{ e.illness.name }}<p>{{ e.reason }}</p>
   {% endif %}
