@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Facilities{% endblock %}
+{% block content %}
+<h1>Facilities</h1>
+<a class="btn" href="{% url 'facility_create' %}">Add facility</a> <a href="{% url 'facility_directory' %}">View public directory</a>
+{% for f in facilities %}
+<div class="card"><b>{{ f.name }}</b> | {{ f.get_facility_type_display }}{% if f.has_er %} | <b>ER</b>{% endif %}{% if not f.is_active %} | <b>INACTIVE</b>{% endif %}
+  <span class="helptext">{{ f.barangay }}, {{ f.city }} | {{ f.contact_number }}</span>
+  <a href="{% url 'facility_edit' f.pk %}">Edit</a>
+  <form method="post" action="{% url 'facility_delete' f.pk %}" class="inline" onsubmit="return confirm('Delete this facility?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+</div>
+{% empty %}<p>No facilities yet.</p>{% endfor %}
+{% endblock %}

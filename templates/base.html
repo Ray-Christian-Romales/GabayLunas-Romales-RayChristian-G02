@@ -14,9 +14,9 @@
       {% if user.is_authenticated %}
         <a href="{% url 'dashboard' %}">Dashboard</a>
         {% if user.role == 'CITIZEN' %}
-          <a href="{% url 'gabay_check' %}">Gabay</a><a href="{% url 'history' %}">History</a><a href="{% url 'lunas_list' %}">Lunas</a><span class="soon">Facilities</span>
+          <a href="{% url 'gabay_check' %}">Gabay</a><a href="{% url 'history' %}">History</a><a href="{% url 'lunas_list' %}">Lunas</a><a href="{% url 'facility_directory' %}">Facilities</a>
         {% else %}
-          <a href="{% url 'review_queue' %}">Queue</a><a href="{% url 'symptom_list' %}">Symptoms</a><a href="{% url 'illness_list' %}">Illnesses</a><a href="{% url 'medicine_list' %}">Medicines</a>
+          <a href="{% url 'review_queue' %}">Queue</a><a href="{% url 'symptom_list' %}">Symptoms</a><a href="{% url 'illness_list' %}">Illnesses</a><a href="{% url 'medicine_list' %}">Medicines</a><a href="{% url 'facility_list' %}">Facilities</a>
         {% endif %}
         <a href="{% url 'profile' %}">Profile</a>
         <span class="who">{{ user.email }}</span>
@@ -24,6 +24,7 @@
           {% csrf_token %}<button type="submit" class="link">Log out</button>
         </form>
       {% else %}
+        <a href="{% url 'facility_directory' %}">Facilities</a>
         <a href="{% url 'login' %}">Log in</a>
         <a href="{% url 'register' %}">Register</a>
       {% endif %}

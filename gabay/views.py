@@ -9,10 +9,10 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
-from .forms import (DietaryGuidelineForm, IllnessForm, IllnessSymptomFormSet,
+from .forms import (DietaryGuidelineForm, FacilityForm, IllnessForm, IllnessSymptomFormSet,
                     MedicineForm, MedicineIllnessFormSet, RejectForm,
                     SymptomCheckForm, SymptomForm)
-from .models import (DietaryGuideline, Illness, IllnessMedicine, Medicine,
+from .models import (DietaryGuideline, Facility, Illness, IllnessMedicine, Medicine,
                      SearchLog, Symptom)
 
 
@@ -390,3 +390,62 @@ def lunas_detail(request, pk):
     links = medicine.medicine_links.filter(
         illness__status=Illness.Status.APPROVED).select_related("illness")
     return render(request, "gabay/lunas_detail.html", {"medicine": medicine, "links": links})
+
+
+# ---------- Reviewer: facilities ----------
+@role_required("REVIEWER")
+def facility_list(request):
+    return render(request, "gabay/facility_list.html", {"facilities": Facility.objects.all()})
+
+
+def _facility_form(request, facility=None):
+    form = FacilityForm(request.POST or None, instance=facility)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Facility saved.")
+        return redirect("facility_list")
+    title = "Edit facility" if facility else "Add facility"
+    return render(request, "gabay/form.html", {"form": form, "title": title, "back": "facility_list"})
+
+
+@role_required("REVIEWER")
+def facility_create(request):
+    return _facility_form(request)
+
+
+@role_required("REVIEWER")
+def facility_edit(request, pk):
+    return _facility_form(request, get_object_or_404(Facility, pk=pk))
+
+
+@role_required("REVIEWER")
+@require_POST
+def facility_delete(request, pk):
+    get_object_or_404(Facility, pk=pk).delete()
+    messages.success(request, "Facility deleted.")
+    return redirect("facility_list")
+
+
+# ---------- Public: facility directory ----------
+def facility_directory(request):
+    active = Facility.objects.filter(is_active=True)
+    city = request.GET.get("city", "").strip()
+    barangay = request.GET.get("barangay", "").strip()
+    ftype = request.GET.get("type", "").strip()
+    er_only = bool(request.GET.get("er"))
+    facilities = active
+    if city:
+        facilities = facilities.filter(city=city)
+    if barangay:
+        facilities = facilities.filter(barangay=barangay)
+    if ftype in Facility.FacilityType.values:
+        facilities = facilities.filter(facility_type=ftype)
+    if er_only:
+        facilities = facilities.filter(has_er=True)
+    return render(request, "gabay/facility_directory.html", {
+        "facilities": facilities.order_by("-has_er", "name"),
+        "cities": active.order_by("city").values_list("city", flat=True).distinct(),
+        "barangays": active.order_by("barangay").values_list("barangay", flat=True).distinct(),
+        "types": Facility.FacilityType.choices,
+        "city": city, "barangay": barangay, "ftype": ftype, "er_only": er_only,
+    })
