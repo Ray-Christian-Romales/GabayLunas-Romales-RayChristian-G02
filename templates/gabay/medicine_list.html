@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Medicines{% endblock %}
+{% block content %}
+<h1>Medicines</h1>
+<a class="btn" href="{% url 'medicine_create' %}">Add medicine</a>
+{% for m in medicines %}
+<div class="card"><b>{{ m.generic_name }}</b>{% if m.brand_name %} ({{ m.brand_name }}){% endif %} | {{ m.dosage_form }} | <b>{{ m.status }}</b>
+  <span class="helptext">FDA reg. {{ m.fda_registration_no }} | Submitted by {{ m.submitted_by.email }}</span>
+  {% if m.status == 'REJECTED' %}<div class="msg error">Rejected: {{ m.review_notes }} (edit and resubmit)</div>{% endif %}
+  <a href="{% url 'medicine_edit' m.pk %}">Edit</a>
+  <form method="post" action="{% url 'medicine_delete' m.pk %}" class="inline" onsubmit="return confirm('Delete this medicine?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+</div>
+{% empty %}<p>No medicines yet.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Lunas{% endblock %}
+{% block content %}
+<h1>Lunas: OTC medicines</h1>
+<form method="get" class="card">
+  <input type="text" name="q" value="{{ q }}" placeholder="Generic name, brand name or illness">
+  <button type="submit">Search</button>{% if q %} <a href="{% url 'lunas_list' %}">Clear</a>{% endif %}
+</form>
+{% for m in medicines %}
+<a class="card" href="{% url 'lunas_detail' m.pk %}"><b>{{ m.generic_name }}</b>{% if m.brand_name %} ({{ m.brand_name }}){% endif %}<br><span class="helptext">{{ m.dosage_form }}</span></a>
+{% empty %}<p>No matching medicine found. Please consult a pharmacist or doctor.</p>{% endfor %}
+{% include "includes/disclaimer.html" %}
+{% endblock %}

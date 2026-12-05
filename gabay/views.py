@@ -2,7 +2,7 @@ from itertools import groupby
 
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Prefetch, ProtectedError
+from django.db.models import Prefetch, ProtectedError, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -10,8 +10,10 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from .forms import (DietaryGuidelineForm, IllnessForm, IllnessSymptomFormSet,
-                    RejectForm, SymptomCheckForm, SymptomForm)
-from .models import DietaryGuideline, Illness, SearchLog, Symptom
+                    MedicineForm, MedicineIllnessFormSet, RejectForm,
+                    SymptomCheckForm, SymptomForm)
+from .models import (DietaryGuideline, Illness, IllnessMedicine, Medicine,
+                     SearchLog, Symptom)
 
 
 # ---------- Reviewer: symptoms ----------
@@ -124,15 +126,20 @@ def illness_reject(request, pk):
     return redirect("illness_list")
 
 # ---------- Citizen: Gabay ----------
-def _match(ids):
+def _match(ids, include_otc=True):
+    prefetches = [
+        "illness_links",
+        Prefetch("dietary_guidelines", queryset=DietaryGuideline.public.all(), to_attr="approved_diet"),
+    ]
+    if include_otc:
+        prefetches.append(Prefetch(
+            "illness_medicines",
+            queryset=IllnessMedicine.objects.filter(medicine__in=Medicine.public.all()).select_related("medicine"),
+            to_attr="otc_links"))
     found = (Illness.public
              .filter(illness_links__symptom_id__in=ids)
              .distinct()
-             .prefetch_related(
-                 "illness_links",
-                 Prefetch("dietary_guidelines",
-                          queryset=DietaryGuideline.public.all(),
-                          to_attr="approved_diet")))
+             .prefetch_related(*prefetches))
     results = []
     for i in found:
         links = list(i.illness_links.all())
@@ -141,6 +148,8 @@ def _match(ids):
         i.match_pct = round(i.score * 100 / i.total)
         i.diet_do = [g for g in i.approved_diet if g.advice_type == "DO"]
         i.diet_dont = [g for g in i.approved_diet if g.advice_type == "DONT"]
+        if not include_otc:
+            i.otc_links = []
         results.append(i)
     results.sort(key=lambda i: (-i.score, -i.match_pct, i.name))
     return results[:5]
@@ -168,7 +177,7 @@ def gabay_results(request):
     if not ids:
         return redirect("gabay_check")
     red_flags = list(Symptom.objects.filter(pk__in=ids, is_red_flag=True))
-    results = _match(ids)
+    results = _match(ids, include_otc=not red_flags)
     advisory = bool(results) and not red_flags and results[0].severity_level == "MODERATE"
     return render(request, "gabay/results.html",
                   {"results": results, "red_flags": red_flags, "advisory": advisory})
@@ -196,7 +205,7 @@ def history_clear(request):
 
 
 # ---------- Reviewer: verification queue ----------
-REVIEW_MODELS = {"illness": Illness, "diet": DietaryGuideline}  # Guide 4: add "medicine"
+REVIEW_MODELS = {"illness": Illness, "diet": DietaryGuideline, "medicine": Medicine}
 
 
 def _review_model(kind):
@@ -213,6 +222,8 @@ def review_queue(request):
                Illness.objects.filter(status=pending).select_related("submitted_by")]
     entries += [("diet", g) for g in
                 DietaryGuideline.objects.filter(status=pending).select_related("illness", "submitted_by")]
+    entries += [("medicine", m) for m in
+                Medicine.objects.filter(status=pending).select_related("submitted_by")]
     return render(request, "gabay/queue.html", {"entries": entries})
 
 
@@ -302,3 +313,80 @@ def diet_delete(request, pk):
     guideline.delete()
     messages.success(request, "Dietary entry deleted.")
     return redirect("diet_list", illness_pk=illness_pk)
+
+
+# ---------- Reviewer: medicines ----------
+@role_required("REVIEWER")
+def medicine_list(request):
+    medicines = Medicine.objects.select_related("submitted_by")
+    return render(request, "gabay/medicine_list.html", {"medicines": medicines})
+
+
+def _medicine_form(request, medicine=None):
+    form = MedicineForm(request.POST or None, instance=medicine)
+    formset = MedicineIllnessFormSet(request.POST or None, instance=medicine or Medicine())
+    if request.method == "POST" and form.is_valid() and formset.is_valid():
+        rows = [x for x in formset.forms if x.cleaned_data and not x.cleaned_data.get("DELETE")]
+        ids = [x.cleaned_data["illness"].pk for x in rows]
+        if len(ids) != len(set(ids)):
+            messages.error(request, "Each illness can be linked only once.")
+        else:
+            with transaction.atomic():
+                obj = form.save(commit=False)
+                obj.submitted_by = request.user
+                obj.status = Illness.Status.PENDING
+                obj.reviewed_by = None
+                obj.reviewed_at = None
+                obj.review_notes = ""
+                obj.save()
+                formset.instance = obj
+                formset.save()
+            messages.success(request, "Medicine saved and set to PENDING.")
+            return redirect("medicine_list")
+    title = "Edit medicine" if medicine else "Add medicine"
+    return render(request, "gabay/form.html", {
+        "form": form, "formset": formset, "title": title,
+        "back": "medicine_list", "formset_title": "Linked illnesses (optional)"})
+
+
+@role_required("REVIEWER")
+def medicine_create(request):
+    return _medicine_form(request)
+
+
+@role_required("REVIEWER")
+def medicine_edit(request, pk):
+    return _medicine_form(request, get_object_or_404(Medicine, pk=pk))
+
+
+@role_required("REVIEWER")
+@require_POST
+def medicine_delete(request, pk):
+    get_object_or_404(Medicine, pk=pk).delete()
+    messages.success(request, "Medicine deleted.")
+    return redirect("medicine_list")
+
+
+# ---------- Citizen: Lunas ----------
+@role_required("CITIZEN")
+def lunas_list(request):
+    q = request.GET.get("q", "").strip()
+    medicines = Medicine.public.all()
+    if q:
+        medicines = medicines.filter(
+            Q(generic_name__icontains=q) | Q(brand_name__icontains=q) |
+            Q(medicine_links__illness__name__icontains=q,
+              medicine_links__illness__status=Illness.Status.APPROVED)).distinct()
+        last = request.user.search_logs.first()
+        if not (last and last.search_type == "MEDICINE" and last.query_text == q[:255]):
+            SearchLog.objects.create(user=request.user, search_type="MEDICINE", query_text=q[:255])
+    return render(request, "gabay/lunas_list.html",
+                  {"medicines": medicines.order_by("generic_name"), "q": q})
+
+
+@role_required("CITIZEN")
+def lunas_detail(request, pk):
+    medicine = get_object_or_404(Medicine.public, pk=pk)  # 404 unless APPROVED and OTC
+    links = medicine.medicine_links.filter(
+        illness__status=Illness.Status.APPROVED).select_related("illness")
+    return render(request, "gabay/lunas_detail.html", {"medicine": medicine, "links": links})

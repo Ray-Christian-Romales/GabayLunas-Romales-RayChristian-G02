@@ -17,6 +17,11 @@
     {% if i.diet_dont %}<b>Don't</b><ul>{% for g in i.diet_dont %}<li>{{ g.food_item }} <span class="helptext">- {{ g.reason }}</span></li>{% endfor %}</ul>{% endif %}
   </div>
   {% endif %}
+  {% if not red_flags and i.otc_links %}
+  <div class="otc"><b>OTC medicines</b>
+    <ul>{% for l in i.otc_links %}<li><a href="{% url 'lunas_detail' l.medicine.pk %}">{{ l.medicine.generic_name }}</a>{% if l.medicine.brand_name %} ({{ l.medicine.brand_name }}){% endif %}{% if l.notes %} <span class="helptext">- {{ l.notes }}</span>{% endif %}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
 </div>
 {% empty %}<p>No matching illness found. Please consult a doctor.</p>{% endfor %}
 <p class="helptext">GabayLunas provides first-aid informational guidance only and is not a substitute for professional clinical medical advice.</p>

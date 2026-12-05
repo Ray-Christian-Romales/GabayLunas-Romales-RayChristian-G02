@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -99,6 +100,11 @@ class SearchLog(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(search_type__in=["SYMPTOM", "MEDICINE", "FACILITY"]),
+                name="ck_searchlog_type_valid"),
+        ]
 
 
 class DietaryGuideline(models.Model):
@@ -130,3 +136,52 @@ class DietaryGuideline(models.Model):
 
     def __str__(self):
         return f"{self.advice_type}: {self.food_item}"
+
+
+class PublicMedicineManager(models.Manager):
+    # Citizen-facing reads: APPROVED and OTC only (BR-07, BR-08)
+    def get_queryset(self):
+        return super().get_queryset().filter(status="APPROVED", is_otc=True)
+
+
+class Medicine(models.Model):
+    generic_name = models.CharField(max_length=150)
+    brand_name = models.CharField(max_length=150, blank=True)
+    dosage_form = models.CharField(max_length=50)
+    active_ingredient = models.CharField(max_length=200)
+    dosage_instructions = models.TextField()
+    contraindications = models.TextField()
+    fda_registration_no = models.CharField(max_length=50, unique=True)
+    is_otc = models.BooleanField(default=False)
+    status = models.CharField(max_length=10, choices=Illness.Status.choices, default=Illness.Status.PENDING)
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="submitted_medicines")
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="reviewed_medicines")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = models.Manager()
+    public = PublicMedicineManager()
+
+    class Meta:
+        ordering = ["generic_name"]
+        constraints = review_constraints("medicine") + [
+            models.CheckConstraint(condition=models.Q(is_otc=True), name="ck_medicine_is_otc"),
+        ]
+
+    def clean(self):
+        super().clean()
+        if not self.is_otc:  # layer 2 of the Rx block
+            raise ValidationError({"is_otc": "Only OTC medicines can be stored."})
+
+    def __str__(self):
+        return self.generic_name
+
+
+class IllnessMedicine(models.Model):
+    illness = models.ForeignKey(Illness, on_delete=models.CASCADE, related_name="illness_medicines")
+    medicine = models.ForeignKey(Medicine, on_delete=models.CASCADE, related_name="medicine_links")
+    notes = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["illness", "medicine"], name="uq_illness_medicine")]
