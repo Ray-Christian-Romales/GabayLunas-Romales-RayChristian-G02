@@ -1,12 +1,83 @@
-{% extends "base.html" %} {% block title %}Register{% endblock %} 
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
 
-{% block content %}
-<h1>Create your account</h1>
-<form method="post" novalidate class="card">
-  {% csrf_token %} 
-  {{ form.as_p }}
-  <button type="submit">Register</button>
-</form>
-<p>Already have an account? <a href="/login/">Log in</a></p>
-{% include "includes/disclaimer.html" %}
+{% block shell %}
+<section class="auth-split">
+  <div class="auth-panel">
+    <div class="auth-panel__inner">
+      {% if messages %}
+      <div class="messages-stack" aria-live="polite">
+        {% for message in messages %}
+          <div class="msg {{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="auth-header">
+        <span class="page-header__eyebrow">Citizen Registration</span>
+        <h1>Create your account</h1>
+        <p>Set up your profile to track triage history, bookmarks, and In-Case-of-Emergency contacts.</p>
+      </div>
+
+      <form method="post" novalidate class="card form-stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+        {% for field in form.visible_fields %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn--block">Register</button>
+      </form>
+
+      <p class="auth-switch">
+        Already have an account? <a href="{% url 'login' %}">Log in</a>
+      </p>
+
+      {% include "includes/disclaimer.html" %}
+    </div>
+  </div>
+
+  <aside class="auth-showcase" aria-label="Why register with GabayLunas">
+    <div class="auth-showcase__content">
+      <div class="auth-showcase__badge">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+        <span>Free Community Access</span>
+      </div>
+
+      <h2>Preparedness starts with the right health profile.</h2>
+      <p>Keep critical medical context like your city, blood type, allergies, and trusted contacts ready before an urgent moment happens.</p>
+
+      <ul class="auth-feature-list">
+        <li class="auth-feature-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+          <div>
+            <strong>Up to 3 ICE Contacts</strong>
+            <span>Designate a primary emergency contact highlighted automatically during red-flag alerts.</span>
+          </div>
+        </li>
+        <li class="auth-feature-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <div>
+            <strong>Saved Bookmarks &amp; History</strong>
+            <span>Revisit past symptom checks, trusted OTC medicines, and nearby facilities anytime.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</section>
 {% endblock %}

@@ -1,13 +1,145 @@
 {% extends "base.html" %}
 {% block title %}Reviewer Dashboard{% endblock %}
 {% block content %}
-<h1>Reviewer dashboard</h1>
-<p>Welcome, {{ user.first_name }}. Manage symptoms, red flags, and illness approvals:</p>
-<div class="grid">
-  <a class="card" href="{% url 'review_queue' %}"><b>Verification queue</b><br>{{ pending_illnesses }} illnesses, {{ pending_diet }} dietary entries, {{ pending_medicines }} medicines pending</a>
-  <a class="card" href="{% url 'medicine_list' %}"><b>Medicines</b><br>Manage OTC medicines</a>
-  <a class="card" href="{% url 'symptom_list' %}"><b>Symptoms</b><br>Manage symptoms and red flags</a>
-  <a class="card" href="{% url 'illness_list' %}"><b>Illnesses</b><br>Manage and approve illnesses</a>
-  <a class="card" href="{% url 'facility_list' %}"><b>Facilities</b><br>Manage hospitals and clinics</a>
+<div class="workspace">
+  <aside class="workspace-rail" aria-label="Reviewer workspace navigation">
+    <div class="workspace-rail__profile">
+      <div class="avatar-circle" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</div>
+      <div>
+        <div class="workspace-rail__name">{{ user.first_name }} {{ user.last_name }}</div>
+        <div class="workspace-rail__role">{{ user.get_role_display }}</div>
+      </div>
+    </div>
+    <nav class="rail-nav">
+      <a class="rail-link is-active" href="{% url 'reviewer_dashboard' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>Overview</span>
+      </a>
+      <a class="rail-link" href="{% url 'review_queue' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        <span>Verification queue</span>
+      </a>
+      <a class="rail-link" href="{% url 'symptom_list' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+        <span>Symptoms</span>
+      </a>
+      <a class="rail-link" href="{% url 'illness_list' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        <span>Illnesses</span>
+      </a>
+      <a class="rail-link" href="{% url 'medicine_list' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 10h6M12 7v6"></path></svg>
+        <span>Medicines</span>
+      </a>
+      <a class="rail-link" href="{% url 'facility_list' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        <span>Facilities</span>
+      </a>
+      <a class="rail-link" href="{% url 'profile' %}">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="workspace-main stack">
+    <div class="page-header" style="margin-bottom: 0;">
+      <div class="page-header__copy">
+        <span class="page-header__eyebrow">Clinical Content Governance</span>
+        <h1>Reviewer dashboard</h1>
+        <p class="page-subtitle">Welcome, {{ user.first_name }}. Manage symptoms, red flags, and illness approvals.</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn" href="{% url 'review_queue' %}">Open verification queue</a>
+      </div>
+    </div>
+
+    <div class="grid--3">
+      <div class="stat-card">
+        <span class="icon-tile icon-tile--warning" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        </span>
+        <div>
+          <div class="stat-card__value">{{ pending_illnesses }}</div>
+          <div class="stat-card__label">Pending illnesses</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="icon-tile icon-tile--info" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+        </span>
+        <div>
+          <div class="stat-card__value">{{ pending_diet }}</div>
+          <div class="stat-card__label">Pending dietary entries</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="icon-tile" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 10h6M12 7v6"></path></svg>
+        </span>
+        <div>
+          <div class="stat-card__value">{{ pending_medicines }}</div>
+          <div class="stat-card__label">Pending OTC medicines</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid--2">
+      <a class="card card--interactive" href="{% url 'review_queue' %}">
+        <div class="card__header" style="margin-bottom:4px;">
+          <span class="icon-tile icon-tile--warning" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          </span>
+          <span class="badge badge--warning">Peer review</span>
+        </div>
+        <h3 class="card__title">Verification queue</h3>
+        <span class="helptext">{{ pending_illnesses }} illnesses, {{ pending_diet }} dietary entries, {{ pending_medicines }} medicines pending</span>
+      </a>
+
+      <a class="card card--interactive" href="{% url 'medicine_list' %}">
+        <div class="card__header" style="margin-bottom:4px;">
+          <span class="icon-tile" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 10h6M12 7v6"></path></svg>
+          </span>
+          <span class="badge badge--info">FDA OTC</span>
+        </div>
+        <h3 class="card__title">Medicines</h3>
+        <span class="helptext">Manage OTC medicines and linked illnesses</span>
+      </a>
+
+      <a class="card card--interactive" href="{% url 'symptom_list' %}">
+        <div class="card__header" style="margin-bottom:4px;">
+          <span class="icon-tile icon-tile--danger" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+          </span>
+          <span class="badge badge--danger">Red flags</span>
+        </div>
+        <h3 class="card__title">Symptoms</h3>
+        <span class="helptext">Manage symptoms and urgent red-flag triggers</span>
+      </a>
+
+      <a class="card card--interactive" href="{% url 'illness_list' %}">
+        <div class="card__header" style="margin-bottom:4px;">
+          <span class="icon-tile" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          </span>
+          <span class="badge badge--neutral">Conditions</span>
+        </div>
+        <h3 class="card__title">Illnesses</h3>
+        <span class="helptext">Manage illnesses, symptom weights, and dietary advice</span>
+      </a>
+
+      <a class="card card--interactive" href="{% url 'facility_list' %}">
+        <div class="card__header" style="margin-bottom:4px;">
+          <span class="icon-tile icon-tile--info" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
+          <span class="badge badge--primary">Directory</span>
+        </div>
+        <h3 class="card__title">Facilities</h3>
+        <span class="helptext">Manage hospitals, clinics, and ER availability</span>
+      </a>
+    </div>
+  </div>
 </div>
 {% endblock %}

@@ -1,12 +1,67 @@
 {% extends "base.html" %}
 {% block title %}Search history{% endblock %}
 {% block content %}
-<h1>Search history</h1>
-{% for l in logs %}
-<div class="card"><small>[{{ l.search_type }}]</small> {{ l.query_text }}{% if l.red_flag_triggered %} <b>RED FLAG</b>{% endif %}
-  <span class="helptext">{{ l.created_at|date:"M d, Y H:i" }}</span>
-  <form method="post" action="{% url 'history_delete' l.pk %}" class="inline" onsubmit="return confirm('Delete this search?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+<div class="container--narrow stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Activity Log</span>
+      <h1>Search history</h1>
+      <p class="page-subtitle">Your private log of past Gabay symptom checks and Lunas OTC searches.</p>
+    </div>
+    {% if logs %}
+    <div class="page-actions">
+      <form method="post" action="{% url 'history_clear' %}" onsubmit="return confirm('Clear all history?')">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--danger-outline btn--sm">Clear all</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if logs %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Query</th>
+          <th>Timestamp</th>
+          <th style="text-align:right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td>
+            <span class="badge {% if l.search_type == 'SYMPTOM' %}badge--primary{% else %}badge--info{% endif %}">{{ l.search_type }}</span>
+          </td>
+          <td>
+            <span style="font-weight:600;">{{ l.query_text }}</span>
+            {% if l.red_flag_triggered %}
+              <span class="badge badge--urgent-solid" style="margin-left:6px;">RED FLAG</span>
+            {% endif %}
+          </td>
+          <td><span class="helptext">{{ l.created_at|date:"M d, Y H:i" }}</span></td>
+          <td style="text-align:right;">
+            <form method="post" action="{% url 'history_delete' l.pk %}" class="inline" onsubmit="return confirm('Delete this search?')">
+              {% csrf_token %}
+              <button type="submit" class="link link--danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon" aria-hidden="true">
+      <svg class="icon icon--lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+    </div>
+    <h3>No searches yet</h3>
+    <p>Your symptom check and OTC medicine search history will appear here.</p>
+    <a class="btn" href="{% url 'gabay_check' %}">Check symptoms</a>
+  </div>
+  {% endif %}
 </div>
-{% empty %}<p>No searches yet.</p>{% endfor %}
-{% if logs %}<form method="post" action="{% url 'history_clear' %}" onsubmit="return confirm('Clear all history?')">{% csrf_token %}<button type="submit">Clear all</button></form>{% endif %}
 {% endblock %}

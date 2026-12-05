@@ -1,16 +1,73 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<h1>{{ title }}</h1>
-<form method="post" class="card" novalidate>
-  {% csrf_token %}
-  {{ form.as_p }}
-  {% if formset %}
-    <h3>{{ formset_title|default:"Symptoms and weights" }}</h3>
-    {% if not formset_title %}<p class="helptext">Weight: 1 rare, 2 occasional, 3 common. Tick Delete to remove a row.</p>{% endif %}
-    {{ formset.management_form }}{{ formset.non_form_errors }}
-    {% for f in formset %}<div class="row">{{ f.as_p }}</div>{% endfor %}
-  {% endif %}
-  <button type="submit">Save</button> <a href="{% if back_arg %}{% url back back_arg %}{% else %}{% url back %}{% endif %}">Cancel</a>
-</form>
+<div class="container--narrow">
+  <div class="page-header">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">GabayLunas Editor</span>
+      <h1>{{ title }}</h1>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--secondary btn--sm" href="{% if back_arg %}{% url back back_arg %}{% else %}{% url back %}{% endif %}">Cancel</a>
+    </div>
+  </div>
+
+  <form method="post" class="card form-stack" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+
+    {% for field in form.visible_fields %}
+      <div class="form-field{% if field.field.widget.input_type == 'checkbox' %} form-field--checkbox{% endif %}">
+        {% if field.field.widget.input_type == 'checkbox' %}
+          {{ field }}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        {% endif %}
+        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+
+    {% if formset %}
+      <div class="formset-section">
+        <h2 style="font-size:1.125rem;">{{ formset_title|default:"Symptoms and weights" }}</h2>
+        {% if not formset_title %}
+          <p class="helptext">Weight: 1 rare, 2 occasional, 3 common. Tick Delete to remove a row.</p>
+        {% endif %}
+        {{ formset.management_form }}
+        {{ formset.non_form_errors }}
+
+        {% for subform in formset %}
+          <div class="formset-row">
+            {% if subform.non_field_errors %}
+              <div style="grid-column: 1 / -1;">{{ subform.non_field_errors }}</div>
+            {% endif %}
+            {% for hidden in subform.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+            {% for field in subform.visible_fields %}
+              <div class="form-field{% if field.field.widget.input_type == 'checkbox' %} form-field--checkbox{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                  {{ field }}
+                  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% else %}
+                  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                {% endif %}
+                {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                {{ field.errors }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="card__footer">
+      <button type="submit" class="btn">Save</button>
+      <a class="btn btn--secondary" href="{% if back_arg %}{% url back back_arg %}{% else %}{% url back %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

@@ -1,19 +1,92 @@
 {% extends "base.html" %}
 {% block title %}Facilities{% endblock %}
 {% block content %}
-<h1>Cebu hospitals and clinics</h1>
-<form method="get" class="card">
-  <select name="city"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}"{% if c == city %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
-  <select name="barangay"><option value="">All barangays</option>{% for b in barangays %}<option value="{{ b }}"{% if b == barangay %} selected{% endif %}>{{ b }}</option>{% endfor %}</select>
-  <select name="type"><option value="">All types</option>{% for v, label in types %}<option value="{{ v }}"{% if v == ftype %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-  <label><input type="checkbox" name="er" value="1"{% if er_only %} checked{% endif %}> Emergency room only</label>
-  <button type="submit">Filter</button> <a href="{% url 'facility_directory' %}">Clear</a>
-</form>
-{% for f in facilities %}
-<div class="card"><b>{{ f.name }}</b> | {{ f.get_facility_type_display }}{% if f.has_er %} | <b>ER</b>{% endif %}{% if f.is_24_7 %} | 24/7{% endif %}
-  <p>{{ f.address }}, {{ f.barangay }}, {{ f.city }}</p>
-  <a class="btn" href="tel:{{ f.contact_number|cut:' ' }}">Call {{ f.contact_number }}</a>
-  {% include "includes/bookmark_button.html" with kind="facility" obj_id=f.pk ids=bk.facility %}
+<div class="stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Emergency &amp; Facility Directory</span>
+      <h1>Cebu hospitals and clinics</h1>
+      <p class="page-subtitle">Locate verified clinics and hospitals across Cebu with emergency room availability and direct phone dialing.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--danger btn--sm" href="tel:911">Emergency 911</a>
+    </div>
+  </div>
+
+  <form method="get" class="card filter-bar">
+    <div class="form-field">
+      <label for="filter-city">City / Municipality</label>
+      <select id="filter-city" name="city">
+        <option value="">All cities</option>
+        {% for c in cities %}<option value="{{ c }}"{% if c == city %} selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-barangay">Barangay</label>
+      <select id="filter-barangay" name="barangay">
+        <option value="">All barangays</option>
+        {% for b in barangays %}<option value="{{ b }}"{% if b == barangay %} selected{% endif %}>{{ b }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-type">Facility type</label>
+      <select id="filter-type" name="type">
+        <option value="">All types</option>
+        {% for v, label in types %}<option value="{{ v }}"{% if v == ftype %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field form-field--checkbox" style="min-height:44px;">
+      <label>
+        <input type="checkbox" name="er" value="1"{% if er_only %} checked{% endif %}>
+        <span>Emergency room only</span>
+      </label>
+    </div>
+
+    <div class="card__actions">
+      <button type="submit" class="btn">Filter</button>
+      <a class="btn btn--secondary" href="{% url 'facility_directory' %}">Clear</a>
+    </div>
+  </form>
+
+  {% if facilities %}
+  <div class="grid--2">
+    {% for f in facilities %}
+    <article class="card{% if f.has_er %} card--er{% endif %}">
+      <div class="card__header">
+        <div>
+          <h2 class="card__title">{{ f.name }}</h2>
+          <div class="card__meta" style="margin-top:6px;">
+            <span class="badge badge--neutral">{{ f.get_facility_type_display }}</span>
+            {% if f.has_er %}<span class="badge badge--er">ER Available</span>{% endif %}
+            {% if f.is_24_7 %}<span class="badge badge--247">24/7</span>{% endif %}
+          </div>
+        </div>
+        {% include "includes/bookmark_button.html" with kind="facility" obj_id=f.pk ids=bk.facility %}
+      </div>
+
+      <p style="color:var(--color-text-muted);">{{ f.address }}, {{ f.barangay }}, {{ f.city }}</p>
+
+      <div class="card__footer">
+        <a class="btn btn--sm" href="tel:{{ f.contact_number|cut:' ' }}">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          <span>Call {{ f.contact_number }}</span>
+        </a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon" aria-hidden="true">
+      <svg class="icon icon--lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+    </div>
+    <h3>No facilities match your filters</h3>
+    <p>Try widening your city, barangay, or emergency room filter criteria.</p>
+    <a class="btn btn--secondary" href="{% url 'facility_directory' %}">Clear filters</a>
+  </div>
+  {% endif %}
 </div>
-{% empty %}<p>No facilities match your filters.</p>{% endfor %}
 {% endblock %}

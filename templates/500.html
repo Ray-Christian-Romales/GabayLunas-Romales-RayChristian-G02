@@ -5,16 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Server error | GabayLunas</title>
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #f7f9f9; color: #1f2933; }
-    main { max-width: 600px; margin: 4rem auto; padding: 2rem; background: #fff; border: 1px solid #d9e2ec; border-radius: 8px; }
-    h1 { margin-top: 0; color: #b91c1c; }
-    a.btn { display: inline-block; margin-top: 1rem; padding: .5rem 1rem; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.55;
+    }
+    main {
+      width: 100%;
+      max-width: 520px;
+      padding: 36px 28px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; color: #0f172a; }
+    p { margin: 0 0 24px; color: #475569; }
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 20px;
+      background: #0f766e;
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+    }
+    a.btn:hover { background: #115e59; }
   </style>
 </head>
 <body>
   <main>
-    <h1>500 – Something went wrong</h1>
-    <p>An unexpected server error occurred. Please try again later.</p>
+    <span class="badge">Error 500</span>
+    <h1>Something went wrong</h1>
+    <p>An unexpected server error occurred while loading GabayLunas. Please try again in a moment, or call 911 for immediate medical emergencies.</p>
     <a class="btn" href="/">Back to home</a>
   </main>
 </body>

@@ -1,9 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Page not found{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>404 – Page not found</h1>
-  <p>The page or record you requested could not be found.</p>
-  <p><a class="btn" href="/">Back to home</a></p>
-</div>
+<section class="error-hero" aria-labelledby="error-404-title">
+  <div class="error-hero__art" aria-hidden="true">
+    <svg viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="24" width="200" height="116" rx="18" fill="#F0FDFA" stroke="#99F6E4" stroke-width="2"/>
+      <path d="M44 108H78L92 72L110 120L128 56L144 96L158 84H196" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="120" cy="84" r="34" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <path d="M120 66V102M102 84H138" stroke="#0F766E" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="172" cy="48" r="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+      <path d="M172 42V49M172 54H172.01" stroke="#B91C1C" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <span class="badge badge--neutral">Error 404</span>
+  <h1 id="error-404-title">Page not found</h1>
+  <p>The health record, guide, or page you requested could not be found or is no longer available.</p>
+  <div class="error-hero__actions">
+    <a class="btn" href="/">Back to home</a>
+    <a class="btn btn--secondary" href="{% url 'facility_directory' %}">Facilities directory</a>
+  </div>
+</section>
 {% endblock %}

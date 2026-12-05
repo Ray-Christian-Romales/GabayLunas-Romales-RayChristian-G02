@@ -1,12 +1,59 @@
 {% extends "base.html" %}
 {% block title %}Symptoms{% endblock %}
 {% block content %}
-<h1>Symptoms</h1>
-<a class="btn" href="{% url 'symptom_create' %}">Add symptom</a>
-{% for s in symptoms %}
-<div class="card"><b>{{ s.name }}</b> ({{ s.body_part }}){% if s.is_red_flag %} <b>RED FLAG</b>{% endif %}
-  <a href="{% url 'symptom_edit' s.pk %}">Edit</a>
-  <form method="post" action="{% url 'symptom_delete' s.pk %}" class="inline" onsubmit="return confirm('Delete this symptom?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+<div class="stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Clinical Catalog</span>
+      <h1>Symptoms</h1>
+      <p class="page-subtitle">Manage tracked symptoms, body-part groupings, and urgent red-flag triggers.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn" href="{% url 'symptom_create' %}">Add symptom</a>
+    </div>
+  </div>
+
+  {% if symptoms %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Symptom</th>
+          <th>Body part</th>
+          <th>Triage flag</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in symptoms %}
+        <tr>
+          <td><strong>{{ s.name }}</strong></td>
+          <td><span class="badge badge--neutral">{{ s.body_part }}</span></td>
+          <td>
+            {% if s.is_red_flag %}
+              <span class="badge badge--urgent-solid">RED FLAG</span>
+            {% else %}
+              <span class="badge badge--neutral">Standard</span>
+            {% endif %}
+          </td>
+          <td style="text-align:right;white-space:nowrap;">
+            <a class="btn btn--secondary btn--sm" href="{% url 'symptom_edit' s.pk %}">Edit</a>
+            <form method="post" action="{% url 'symptom_delete' s.pk %}" class="inline" onsubmit="return confirm('Delete this symptom?')">
+              {% csrf_token %}
+              <button type="submit" class="link link--danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No symptoms yet</h3>
+    <p>Add symptoms and mark urgent red flags to power the Gabay symptom checker.</p>
+    <a class="btn" href="{% url 'symptom_create' %}">Add symptom</a>
+  </div>
+  {% endif %}
 </div>
-{% empty %}<p>No symptoms yet.</p>{% endfor %}
 {% endblock %}

@@ -1,15 +1,53 @@
 {% extends "base.html" %}
 {% block title %}Gabay{% endblock %}
 {% block content %}
-<h1>Gabay: check your symptoms</h1>
-<form method="post" class="card" novalidate>
-  {% csrf_token %}
-  {{ form.symptoms.errors }}
-  {% for part, items in groups.items %}
-    <h3>{{ part }}</h3>
-    {% for s in items %}<label><input type="checkbox" name="symptoms" value="{{ s.pk }}"> {{ s.name }}</label><br>{% endfor %}
-  {% endfor %}
-  <p><button type="submit">Check symptoms</button></p>
-</form>
-<p class="helptext">GabayLunas provides first-aid informational guidance only and is not a substitute for professional clinical medical advice.</p>
+<div class="container--narrow">
+  <div class="page-header">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Gabay Symptom Triage</span>
+      <h1>Gabay: check your symptoms</h1>
+      <p class="page-subtitle">Select every symptom you are currently experiencing, grouped by body area.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--secondary btn--sm" href="{% url 'facility_directory' %}">ER Directory</a>
+    </div>
+  </div>
+
+  <form method="post" class="card" novalidate data-symptom-checker>
+    {% csrf_token %}
+    {{ form.symptoms.errors }}
+
+    <div class="triage-toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge--primary" data-symptom-count>0 symptoms selected</span>
+        <button type="button" class="link" data-symptom-clear hidden>Clear selection</button>
+      </div>
+      <button type="submit" class="btn btn--sm">Check symptoms</button>
+    </div>
+
+    {% for part, items in groups.items %}
+      <fieldset class="symptom-group">
+        <legend class="symptom-group__legend">
+          <span>{{ part }}</span>
+          <span class="badge badge--neutral">{{ items|length }}</span>
+        </legend>
+        <div class="symptom-grid">
+          {% for s in items %}
+            <label class="checkbox-card">
+              <input type="checkbox" name="symptoms" value="{{ s.pk }}"{% if form.symptoms.value and s.pk|stringformat:"s" in form.symptoms.value %} checked{% endif %}>
+              <span>{{ s.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+
+    <div class="card__footer">
+      <span class="helptext">Urgent warning signs are checked automatically before displaying home care guidance.</span>
+      <button type="submit" class="btn">Check symptoms</button>
+    </div>
+  </form>
+
+  {% include "includes/disclaimer.html" %}
+</div>
 {% endblock %}

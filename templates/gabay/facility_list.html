@@ -1,13 +1,62 @@
 {% extends "base.html" %}
 {% block title %}Facilities{% endblock %}
 {% block content %}
-<h1>Facilities</h1>
-<a class="btn" href="{% url 'facility_create' %}">Add facility</a> <a href="{% url 'facility_directory' %}">View public directory</a>
-{% for f in facilities %}
-<div class="card"><b>{{ f.name }}</b> | {{ f.get_facility_type_display }}{% if f.has_er %} | <b>ER</b>{% endif %}{% if not f.is_active %} | <b>INACTIVE</b>{% endif %}
-  <span class="helptext">{{ f.barangay }}, {{ f.city }} | {{ f.contact_number }}</span>
-  <a href="{% url 'facility_edit' f.pk %}">Edit</a>
-  <form method="post" action="{% url 'facility_delete' f.pk %}" class="inline" onsubmit="return confirm('Delete this facility?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+<div class="stack">
+  <div class="page-header" style="margin-bottom:0;">
+    <div class="page-header__copy">
+      <span class="page-header__eyebrow">Directory Management</span>
+      <h1>Facilities</h1>
+      <p class="page-subtitle">Maintain hospitals, clinics, emergency room flags, and active directory listings.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn" href="{% url 'facility_create' %}">Add facility</a>
+      <a class="btn btn--secondary" href="{% url 'facility_directory' %}">View public directory</a>
+    </div>
+  </div>
+
+  {% if facilities %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Facility</th>
+          <th>Location</th>
+          <th>Status &amp; ER</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in facilities %}
+        <tr>
+          <td>
+            <strong>{{ f.name }}</strong>
+            <div class="helptext">{{ f.get_facility_type_display }} &middot; {{ f.contact_number }}</div>
+          </td>
+          <td>{{ f.barangay }}, {{ f.city }}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              {% if f.has_er %}<span class="badge badge--er">ER</span>{% endif %}
+              {% if f.is_active %}<span class="badge badge--approved">ACTIVE</span>{% else %}<span class="badge badge--rejected">INACTIVE</span>{% endif %}
+            </div>
+          </td>
+          <td style="text-align:right;white-space:nowrap;">
+            <a class="btn btn--secondary btn--sm" href="{% url 'facility_edit' f.pk %}">Edit</a>
+            <form method="post" action="{% url 'facility_delete' f.pk %}" class="inline" onsubmit="return confirm('Delete this facility?')">
+              {% csrf_token %}
+              <button type="submit" class="link link--danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No facilities yet</h3>
+    <p>Add hospitals or health clinics to populate the public emergency directory.</p>
+    <a class="btn" href="{% url 'facility_create' %}">Add facility</a>
+  </div>
+  {% endif %}
 </div>
-{% empty %}<p>No facilities yet.</p>{% endfor %}
 {% endblock %}
