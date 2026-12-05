@@ -126,15 +126,20 @@ def illness_reject(request, pk):
     return redirect("illness_list")
 
 # ---------- Citizen: Gabay ----------
-def _match(ids):
+def _match(ids, include_otc=True):
+    prefetches = [
+        "illness_links",
+        Prefetch("dietary_guidelines", queryset=DietaryGuideline.public.all(), to_attr="approved_diet"),
+    ]
+    if include_otc:
+        prefetches.append(Prefetch(
+            "illness_medicines",
+            queryset=IllnessMedicine.objects.filter(medicine__in=Medicine.public.all()).select_related("medicine"),
+            to_attr="otc_links"))
     found = (Illness.public
              .filter(illness_links__symptom_id__in=ids)
              .distinct()
-             .prefetch_related(
-                 "illness_links",
-                 Prefetch("dietary_guidelines",
-                          queryset=DietaryGuideline.public.all(),
-                          to_attr="approved_diet")))
+             .prefetch_related(*prefetches))
     results = []
     for i in found:
         links = list(i.illness_links.all())
@@ -143,6 +148,8 @@ def _match(ids):
         i.match_pct = round(i.score * 100 / i.total)
         i.diet_do = [g for g in i.approved_diet if g.advice_type == "DO"]
         i.diet_dont = [g for g in i.approved_diet if g.advice_type == "DONT"]
+        if not include_otc:
+            i.otc_links = []
         results.append(i)
     results.sort(key=lambda i: (-i.score, -i.match_pct, i.name))
     return results[:5]
@@ -170,7 +177,7 @@ def gabay_results(request):
     if not ids:
         return redirect("gabay_check")
     red_flags = list(Symptom.objects.filter(pk__in=ids, is_red_flag=True))
-    results = _match(ids)
+    results = _match(ids, include_otc=not red_flags)
     advisory = bool(results) and not red_flags and results[0].severity_level == "MODERATE"
     return render(request, "gabay/results.html",
                   {"results": results, "red_flags": red_flags, "advisory": advisory})
