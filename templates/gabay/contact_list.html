@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Emergency contacts{% endblock %}
+{% block content %}
+<h1>Emergency contacts</h1>
+{% if can_add %}<a class="btn" href="{% url 'contact_create' %}">Add contact</a>{% else %}<p class="helptext">You have reached the limit of 3 contacts.</p>{% endif %}
+{% for c in contacts %}
+<div class="card"><b>{{ c.contact_name }}</b> ({{ c.relationship }}){% if c.is_primary %} | <b>PRIMARY</b>{% endif %}
+  <p>{{ c.phone_number }}</p>
+  <a class="btn" href="tel:{{ c.phone_number|cut:' ' }}">Call</a>
+  <a href="{% url 'contact_edit' c.pk %}">Edit</a>
+  <form method="post" action="{% url 'contact_delete' c.pk %}" class="inline" onsubmit="return confirm('Delete this contact?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+</div>
+{% empty %}<p>No emergency contacts yet. The first one you add becomes your primary contact.</p>{% endfor %}
+{% endblock %}

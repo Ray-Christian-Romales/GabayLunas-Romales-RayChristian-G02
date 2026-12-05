@@ -9,11 +9,11 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
-from .forms import (DietaryGuidelineForm, FacilityForm, IllnessForm, IllnessSymptomFormSet,
-                    MedicineForm, MedicineIllnessFormSet, RejectForm,
-                    SymptomCheckForm, SymptomForm)
-from .models import (DietaryGuideline, Facility, Illness, IllnessMedicine, Medicine,
-                     SearchLog, Symptom)
+from .forms import (DietaryGuidelineForm, EmergencyContactForm, FacilityForm,
+                    IllnessForm, IllnessSymptomFormSet, MedicineForm,
+                    MedicineIllnessFormSet, RejectForm, SymptomCheckForm, SymptomForm)
+from .models import (DietaryGuideline, EmergencyContact, Facility, Illness,
+                     IllnessMedicine, Medicine, SearchLog, Symptom)
 
 
 # ---------- Reviewer: symptoms ----------
@@ -449,3 +449,71 @@ def facility_directory(request):
         "types": Facility.FacilityType.choices,
         "city": city, "barangay": barangay, "ftype": ftype, "er_only": er_only,
     })
+
+
+# ---------- Citizen: emergency (ICE) contacts ----------
+@role_required("CITIZEN")
+def contact_list(request):
+    contacts = list(request.user.emergency_contacts.all())
+    return render(request, "gabay/contact_list.html",
+                  {"contacts": contacts, "can_add": len(contacts) < 3})
+
+
+@role_required("CITIZEN")
+def contact_create(request):
+    form = EmergencyContactForm(request.POST or None, instance=EmergencyContact(user=request.user))
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            existing = list(EmergencyContact.objects.select_for_update().filter(user=request.user))
+            if len(existing) >= 3:
+                messages.error(request, "You can save up to 3 emergency contacts.")
+                return redirect("contact_list")
+            contact = form.save(commit=False)
+            if not existing:
+                contact.is_primary = True  # first contact becomes primary
+            elif contact.is_primary:
+                EmergencyContact.objects.filter(user=request.user, is_primary=True).update(is_primary=False)
+            contact.save()
+        messages.success(request, "Emergency contact saved.")
+        return redirect("contact_list")
+    return render(request, "gabay/form.html",
+                  {"form": form, "title": "Add emergency contact", "back": "contact_list"})
+
+
+@role_required("CITIZEN")
+def contact_edit(request, pk):
+    contact = get_object_or_404(EmergencyContact, pk=pk, user=request.user)  # own data only
+    was_primary = contact.is_primary
+    form = EmergencyContactForm(request.POST or None, instance=contact)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            list(EmergencyContact.objects.select_for_update().filter(user=request.user))
+            obj = form.save(commit=False)
+            if was_primary:
+                obj.is_primary = True  # pick another contact as primary to change it
+            elif obj.is_primary:
+                EmergencyContact.objects.filter(user=request.user, is_primary=True).exclude(pk=obj.pk).update(is_primary=False)
+            obj.save()
+        messages.success(request, "Emergency contact updated.")
+        return redirect("contact_list")
+    return render(request, "gabay/form.html",
+                  {"form": form, "title": "Edit emergency contact", "back": "contact_list"})
+
+
+@role_required("CITIZEN")
+@require_POST
+def contact_delete(request, pk):
+    with transaction.atomic():
+        contacts = list(EmergencyContact.objects.select_for_update().filter(user=request.user))
+        contact = next((c for c in contacts if c.pk == pk), None)
+        if contact is None:
+            raise Http404
+        was_primary = contact.is_primary
+        contact.delete()
+        if was_primary:  # promote the oldest remaining contact
+            oldest = EmergencyContact.objects.filter(user=request.user).order_by("created_at").first()
+            if oldest:
+                oldest.is_primary = True
+                oldest.save(update_fields=["is_primary"])
+    messages.success(request, "Emergency contact deleted.")
+    return redirect("contact_list")
