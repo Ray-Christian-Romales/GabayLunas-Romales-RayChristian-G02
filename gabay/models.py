@@ -185,3 +185,35 @@ class IllnessMedicine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["illness", "medicine"], name="uq_illness_medicine")]
+
+
+class Facility(models.Model):
+    class FacilityType(models.TextChoices):
+        HOSPITAL = "HOSPITAL", "Hospital"
+        CLINIC = "CLINIC", "Clinic"
+        HEALTH_CENTER = "HEALTH_CENTER", "Health center"
+
+    name = models.CharField(max_length=200)
+    facility_type = models.CharField(max_length=20, choices=FacilityType.choices)
+    address = models.CharField(max_length=255)
+    barangay = models.CharField(max_length=100)
+    city = models.CharField(max_length=100)
+    contact_number = models.CharField(max_length=25)
+    has_er = models.BooleanField(default=False)
+    is_24_7 = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-has_er", "name"]
+        indexes = [models.Index(fields=["city", "barangay"], name="idx_facility_city_barangay")]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(facility_type__in=["HOSPITAL", "CLINIC", "HEALTH_CENTER"]),
+                name="ck_facility_type_valid"),
+            models.CheckConstraint(
+                condition=~models.Q(contact_number=""),
+                name="ck_facility_contact_required"),
+        ]
+
+    def __str__(self):
+        return self.name
