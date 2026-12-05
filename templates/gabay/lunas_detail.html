@@ -10,6 +10,7 @@
   <p><b>FDA registration no.:</b> {{ medicine.fda_registration_no }}</p>
   {% if links %}<p><b>Used for:</b>{% for l in links %} {{ l.illness.name }}{% if l.notes %} ({{ l.notes }}){% endif %}{% if not forloop.last %},{% endif %}{% endfor %}</p>{% endif %}
 </div>
+{% include "includes/bookmark_button.html" with kind="medicine" obj_id=medicine.pk ids=bk.medicine %}
 {% include "includes/disclaimer.html" %}
 <a href="{% url 'lunas_list' %}">Back to Lunas</a>
 {% endblock %}

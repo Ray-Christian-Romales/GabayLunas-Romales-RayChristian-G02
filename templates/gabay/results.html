@@ -35,6 +35,8 @@
     <ul>{% for l in i.otc_links %}<li><a href="{% url 'lunas_detail' l.medicine.pk %}">{{ l.medicine.generic_name }}</a>{% if l.medicine.brand_name %} ({{ l.medicine.brand_name }}){% endif %}{% if l.notes %} <span class="helptext">- {{ l.notes }}</span>{% endif %}</li>{% endfor %}</ul>
   </div>
   {% endif %}
+  <a href="{% url 'illness_detail' i.pk %}">Details</a>
+  {% include "includes/bookmark_button.html" with kind="illness" obj_id=i.pk ids=bk.illness %}
 </div>
 {% empty %}<p>No matching illness found. Please consult a doctor.</p>{% endfor %}
 <p class="helptext">GabayLunas provides first-aid informational guidance only and is not a substitute for professional clinical medical advice.</p>

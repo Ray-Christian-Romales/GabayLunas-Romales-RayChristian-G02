@@ -192,6 +192,7 @@ def gabay_results(request):
     return render(request, "gabay/results.html", {
         "results": results, "red_flags": red_flags, "advisory": advisory,
         "er_facilities": er_facilities, "primary_contact": primary_contact,
+        "can_bookmark": True, "bk": bookmark_ids(request.user),
     })
 
 
@@ -401,7 +402,9 @@ def lunas_detail(request, pk):
     medicine = get_object_or_404(Medicine.public, pk=pk)  # 404 unless APPROVED and OTC
     links = medicine.medicine_links.filter(
         illness__status=Illness.Status.APPROVED).select_related("illness")
-    return render(request, "gabay/lunas_detail.html", {"medicine": medicine, "links": links})
+    return render(request, "gabay/lunas_detail.html", {
+        "medicine": medicine, "links": links,
+        "can_bookmark": True, "bk": bookmark_ids(request.user)})
 
 
 # ---------- Reviewer: facilities ----------
@@ -454,12 +457,14 @@ def facility_directory(request):
         facilities = facilities.filter(facility_type=ftype)
     if er_only:
         facilities = facilities.filter(has_er=True)
+    can_bookmark = request.user.is_authenticated and getattr(request.user, "role", "") == "CITIZEN"
     return render(request, "gabay/facility_directory.html", {
         "facilities": facilities.order_by("-has_er", "name"),
         "cities": active.order_by("city").values_list("city", flat=True).distinct(),
         "barangays": active.order_by("barangay").values_list("barangay", flat=True).distinct(),
         "types": Facility.FacilityType.choices,
         "city": city, "barangay": barangay, "ftype": ftype, "er_only": er_only,
+        "can_bookmark": can_bookmark, "bk": bookmark_ids(request.user),
     })
 
 
