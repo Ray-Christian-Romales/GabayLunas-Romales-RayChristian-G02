@@ -2,7 +2,7 @@ from itertools import groupby
 
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Prefetch, ProtectedError
+from django.db.models import Prefetch, ProtectedError, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -10,8 +10,10 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from .forms import (DietaryGuidelineForm, IllnessForm, IllnessSymptomFormSet,
-                    RejectForm, SymptomCheckForm, SymptomForm)
-from .models import DietaryGuideline, Illness, SearchLog, Symptom
+                    MedicineForm, MedicineIllnessFormSet, RejectForm,
+                    SymptomCheckForm, SymptomForm)
+from .models import (DietaryGuideline, Illness, IllnessMedicine, Medicine,
+                     SearchLog, Symptom)
 
 
 # ---------- Reviewer: symptoms ----------
@@ -302,3 +304,55 @@ def diet_delete(request, pk):
     guideline.delete()
     messages.success(request, "Dietary entry deleted.")
     return redirect("diet_list", illness_pk=illness_pk)
+
+
+# ---------- Reviewer: medicines ----------
+@role_required("REVIEWER")
+def medicine_list(request):
+    medicines = Medicine.objects.select_related("submitted_by")
+    return render(request, "gabay/medicine_list.html", {"medicines": medicines})
+
+
+def _medicine_form(request, medicine=None):
+    form = MedicineForm(request.POST or None, instance=medicine)
+    formset = MedicineIllnessFormSet(request.POST or None, instance=medicine or Medicine())
+    if request.method == "POST" and form.is_valid() and formset.is_valid():
+        rows = [x for x in formset.forms if x.cleaned_data and not x.cleaned_data.get("DELETE")]
+        ids = [x.cleaned_data["illness"].pk for x in rows]
+        if len(ids) != len(set(ids)):
+            messages.error(request, "Each illness can be linked only once.")
+        else:
+            with transaction.atomic():
+                obj = form.save(commit=False)
+                obj.submitted_by = request.user
+                obj.status = Illness.Status.PENDING
+                obj.reviewed_by = None
+                obj.reviewed_at = None
+                obj.review_notes = ""
+                obj.save()
+                formset.instance = obj
+                formset.save()
+            messages.success(request, "Medicine saved and set to PENDING.")
+            return redirect("medicine_list")
+    title = "Edit medicine" if medicine else "Add medicine"
+    return render(request, "gabay/form.html", {
+        "form": form, "formset": formset, "title": title,
+        "back": "medicine_list", "formset_title": "Linked illnesses (optional)"})
+
+
+@role_required("REVIEWER")
+def medicine_create(request):
+    return _medicine_form(request)
+
+
+@role_required("REVIEWER")
+def medicine_edit(request, pk):
+    return _medicine_form(request, get_object_or_404(Medicine, pk=pk))
+
+
+@role_required("REVIEWER")
+@require_POST
+def medicine_delete(request, pk):
+    get_object_or_404(Medicine, pk=pk).delete()
+    messages.success(request, "Medicine deleted.")
+    return redirect("medicine_list")
