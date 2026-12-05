@@ -47,16 +47,37 @@
   </aside>
 
   <div class="workspace-main stack">
-    <div class="page-header" style="margin-bottom: 0;">
-      <div class="page-header__copy">
-        <span class="page-header__eyebrow">Citizen Care Hub</span>
-        <h1>Hello, {{ user.first_name }}</h1>
-        <p class="page-subtitle">Check symptoms, review OTC guidance, or reach nearby Cebu emergency facilities.</p>
+    <section class="hero-banner" style="margin-bottom: 0;">
+      <div class="hero-banner__body">
+        <div class="hero-art-25d" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cd-hero-shield" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2DD4BF"/>
+                <stop offset="100%" stop-color="#0F766E"/>
+              </linearGradient>
+              <linearGradient id="cd-hero-heart" x1="22" y1="22" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#CCFBF1"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="32" cy="57" rx="18" ry="3.5" fill="#0F172A" fill-opacity="0.12"/>
+            <path d="M32 6L52 14V30C52 43.5 43.4 52.8 32 57C20.6 52.8 12 43.5 12 30V14L32 6Z" fill="url(#cd-hero-shield)"/>
+            <path d="M32 10L48 16.5V30C48 41 41.2 48.8 32 52.5V10Z" fill="#FFFFFF" fill-opacity="0.12"/>
+            <rect x="28" y="20" width="8" height="22" rx="3" fill="url(#cd-hero-heart)"/>
+            <rect x="21" y="27" width="22" height="8" rx="3" fill="url(#cd-hero-heart)"/>
+          </svg>
+        </div>
+        <div class="hero-banner__copy">
+          <span class="page-header__eyebrow">Citizen Care Hub</span>
+          <h1>Hello, {{ user.first_name }}</h1>
+          <p class="page-subtitle">Check symptoms, review OTC guidance, or reach nearby Cebu emergency facilities.</p>
+        </div>
       </div>
       <div class="page-actions">
         <a class="btn" href="{% url 'gabay_check' %}">Start symptom check</a>
       </div>
-    </div>
+    </section>
 
     {% if primary_contact %}
     <div class="ice-callout">
@@ -91,43 +112,116 @@
 
     <div class="grid--3">
       <a class="card card--interactive" href="{% url 'gabay_check' %}">
-        <span class="icon-tile" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+        <span class="icon-badge-25d" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cd-gabay-board" x1="10" y1="8" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2DD4BF"/>
+                <stop offset="100%" stop-color="#0F766E"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="9" width="28" height="33" rx="6" fill="url(#cd-gabay-board)"/>
+            <rect x="14" y="14" width="20" height="24" rx="3.5" fill="#FFFFFF"/>
+            <rect x="18" y="6" width="12" height="6" rx="3" fill="#0F172A" fill-opacity="0.75"/>
+            <path d="M17 26H21L23.5 21L26.5 31L29 24H31" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </span>
         <h3 class="card__title">Gabay</h3>
         <span class="helptext">Check symptoms and detect red flags</span>
       </a>
       <a class="card card--interactive" href="{% url 'history' %}">
-        <span class="icon-tile icon-tile--info" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span class="icon-badge-25d icon-badge-25d--sky" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cd-hist-rim" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0369A1"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="16" fill="url(#cd-hist-rim)"/>
+            <circle cx="24" cy="24" r="12" fill="#FFFFFF"/>
+            <path d="M24 16.5V24L29.5 27" stroke="#0369A1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="24" r="2.2" fill="#0F766E"/>
+          </svg>
         </span>
         <h3 class="card__title">History</h3>
         <span class="helptext">Your past symptom &amp; medicine searches</span>
       </a>
       <a class="card card--interactive" href="{% url 'lunas_list' %}">
-        <span class="icon-tile" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 10h6M12 7v6"></path></svg>
+        <span class="icon-badge-25d icon-badge-25d--amber" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cd-lunas-btl" x1="12" y1="14" x2="32" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FBBF24"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <rect x="13" y="15" width="19" height="25" rx="5" fill="url(#cd-lunas-btl)"/>
+            <rect x="11" y="9" width="23" height="7" rx="3" fill="#E2E8F0"/>
+            <rect x="13" y="22" width="19" height="10" fill="#FFFFFF" fill-opacity="0.92"/>
+            <path d="M22.5 24.5V29.5M20 27H25" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/>
+            <g transform="rotate(-25 34 33)">
+              <rect x="27" y="29" width="15" height="7" rx="3.5" fill="#FFFFFF" stroke="#CBD5E1"/>
+              <path d="M27 32.5C27 30.567 28.567 29 30.5 29H34.5V36H30.5C28.567 36 27 34.433 27 32.5Z" fill="#0EA5E9"/>
+            </g>
+          </svg>
         </span>
         <h3 class="card__title">Lunas</h3>
         <span class="helptext">Browse approved OTC medicines</span>
       </a>
       <a class="card card--interactive" href="{% url 'facility_directory' %}">
-        <span class="icon-tile icon-tile--info" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        <span class="icon-badge-25d icon-badge-25d--sky" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cd-fac-bldg" x1="10" y1="10" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#E2E8F0"/>
+              </linearGradient>
+              <linearGradient id="cd-fac-top" x1="12" y1="8" x2="36" y2="18" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="14" width="28" height="27" rx="5" fill="url(#cd-fac-bldg)" stroke="#CBD5E1"/>
+            <rect x="14" y="8" width="20" height="9" rx="3.5" fill="url(#cd-fac-top)"/>
+            <path d="M24 10.5V14.5M22 12.5H26" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            <rect x="15" y="21" width="6" height="5" rx="1.5" fill="#BAE6FD"/>
+            <rect x="27" y="21" width="6" height="5" rx="1.5" fill="#BAE6FD"/>
+            <rect x="21" y="29" width="6" height="12" rx="2" fill="#0F766E"/>
+          </svg>
         </span>
         <h3 class="card__title">Facilities</h3>
         <span class="helptext">Cebu hospitals, clinics &amp; ER directory</span>
       </a>
       <a class="card card--interactive" href="{% url 'contact_list' %}">
-        <span class="icon-tile icon-tile--warning" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span class="icon-badge-25d icon-badge-25d--coral" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cd-ice-heart" x1="10" y1="10" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FB7185"/>
+                <stop offset="100%" stop-color="#E11D48"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 39C24 39 10 30.2 10 19.8C10 14.9 13.8 11 18.5 11C21.2 11 23.6 12.3 24 14.3C24.4 12.3 26.8 11 29.5 11C34.2 11 38 14.9 38 19.8C38 30.2 24 39 24 39Z" fill="url(#cd-ice-heart)"/>
+            <path d="M16 24H20L22.2 19.5L25 28.5L27.4 22.5H32" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </span>
         <h3 class="card__title">Emergency contacts</h3>
         <span class="helptext">Manage your ICE contact list</span>
       </a>
       <a class="card card--interactive" href="{% url 'bookmark_list' %}">
-        <span class="icon-tile" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+        <span class="icon-badge-25d" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cd-bk-rib" x1="14" y1="8" x2="34" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2DD4BF"/>
+                <stop offset="100%" stop-color="#0F766E"/>
+              </linearGradient>
+            </defs>
+            <rect x="11" y="10" width="26" height="30" rx="5" fill="#E2E8F0"/>
+            <path d="M16 8H32C33.6569 8 35 9.34315 35 11V40L24 33L13 40V11C13 9.34315 14.3431 8 16 8Z" fill="url(#cd-bk-rib)"/>
+            <path d="M24 16L25.8 19.7L29.9 20.3L26.9 23.2L27.6 27.3L24 25.4L20.4 27.3L21.1 23.2L18.1 20.3L22.2 19.7L24 16Z" fill="#FFFFFF"/>
+          </svg>
         </span>
         <h3 class="card__title">Bookmarks</h3>
         <span class="helptext">Your saved illnesses, meds &amp; facilities</span>

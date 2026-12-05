@@ -2,16 +2,40 @@
 {% block title %}Facilities{% endblock %}
 {% block content %}
 <div class="stack">
-  <div class="page-header" style="margin-bottom:0;">
-    <div class="page-header__copy">
-      <span class="page-header__eyebrow">Emergency &amp; Facility Directory</span>
-      <h1>Cebu hospitals and clinics</h1>
-      <p class="page-subtitle">Locate verified clinics and hospitals across Cebu with emergency room availability and direct phone dialing.</p>
+  <section class="hero-banner" style="margin-bottom:0;">
+    <div class="hero-banner__body">
+      <div class="hero-art-25d" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="fac-bldg" x1="12" y1="16" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#E2E8F0"/>
+            </linearGradient>
+            <linearGradient id="fac-top" x1="18" y1="10" x2="46" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#0369A1"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="32" cy="57" rx="21" ry="3.5" fill="#0F172A" fill-opacity="0.12"/>
+          <rect x="12" y="19" width="40" height="35" rx="6" fill="url(#fac-bldg)" stroke="#CBD5E1"/>
+          <rect x="18" y="10" width="28" height="11" rx="4" fill="url(#fac-top)"/>
+          <path d="M32 13V18M29.5 15.5H34.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="18" y="26" width="8" height="7" rx="2" fill="#BAE6FD"/>
+          <rect x="38" y="26" width="8" height="7" rx="2" fill="#BAE6FD"/>
+          <rect x="27" y="38" width="10" height="16" rx="2.5" fill="#0F766E"/>
+          <circle cx="50" cy="18" r="5" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="hero-banner__copy">
+        <span class="page-header__eyebrow">Emergency &amp; Facility Directory</span>
+        <h1>Cebu hospitals and clinics</h1>
+        <p class="page-subtitle">Locate verified clinics and hospitals across Cebu with emergency room availability and direct phone dialing.</p>
+      </div>
     </div>
     <div class="page-actions">
       <a class="btn btn--danger btn--sm" href="tel:911">Emergency 911</a>
     </div>
-  </div>
+  </section>
 
   <form method="get" class="card filter-bar">
     <div class="form-field">

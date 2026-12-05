@@ -2,13 +2,39 @@
 {% block title %}Lunas{% endblock %}
 {% block content %}
 <div class="stack">
-  <div class="page-header" style="margin-bottom:0;">
-    <div class="page-header__copy">
-      <span class="page-header__eyebrow">Lunas OTC Medicine Guide</span>
-      <h1>Lunas: OTC medicines</h1>
-      <p class="page-subtitle">Search Philippine FDA-registered over-the-counter medicines by generic name, brand name, or illness.</p>
+  <section class="hero-banner" style="margin-bottom:0;">
+    <div class="hero-banner__body">
+      <div class="hero-art-25d" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="lun-btl" x1="12" y1="18" x2="36" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FBBF24"/>
+              <stop offset="100%" stop-color="#D97706"/>
+            </linearGradient>
+            <linearGradient id="lun-pack" x1="34" y1="24" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#BAE6FD"/>
+              <stop offset="100%" stop-color="#38BDF8"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="32" cy="57" rx="20" ry="3.5" fill="#0F172A" fill-opacity="0.12"/>
+          <rect x="11" y="20" width="24" height="33" rx="6" fill="url(#lun-btl)"/>
+          <rect x="9" y="13" width="28" height="8" rx="3.5" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <rect x="11" y="29" width="24" height="13" fill="#FFFFFF" fill-opacity="0.92"/>
+          <path d="M23 32.5V38.5M20 35.5H26" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="33" y="25" width="21" height="27" rx="5" fill="url(#lun-pack)" stroke="#FFFFFF" stroke-width="1.5"/>
+          <circle cx="40" cy="33" r="3" fill="#FFFFFF"/>
+          <circle cx="47" cy="33" r="3" fill="#FFFFFF"/>
+          <circle cx="40" cy="43" r="3" fill="#FFFFFF"/>
+          <circle cx="47" cy="43" r="3" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="hero-banner__copy">
+        <span class="page-header__eyebrow">Lunas OTC Medicine Guide</span>
+        <h1>Lunas: OTC medicines</h1>
+        <p class="page-subtitle">Search Philippine FDA-registered over-the-counter medicines by generic name, brand name, or illness.</p>
+      </div>
     </div>
-  </div>
+  </section>
 
   <form method="get" class="card search-bar">
     <label for="lunas-search" class="sr-only">Search OTC medicines</label>
