@@ -424,3 +424,28 @@ def facility_delete(request, pk):
     get_object_or_404(Facility, pk=pk).delete()
     messages.success(request, "Facility deleted.")
     return redirect("facility_list")
+
+
+# ---------- Public: facility directory ----------
+def facility_directory(request):
+    active = Facility.objects.filter(is_active=True)
+    city = request.GET.get("city", "").strip()
+    barangay = request.GET.get("barangay", "").strip()
+    ftype = request.GET.get("type", "").strip()
+    er_only = bool(request.GET.get("er"))
+    facilities = active
+    if city:
+        facilities = facilities.filter(city=city)
+    if barangay:
+        facilities = facilities.filter(barangay=barangay)
+    if ftype in Facility.FacilityType.values:
+        facilities = facilities.filter(facility_type=ftype)
+    if er_only:
+        facilities = facilities.filter(has_er=True)
+    return render(request, "gabay/facility_directory.html", {
+        "facilities": facilities.order_by("-has_er", "name"),
+        "cities": active.order_by("city").values_list("city", flat=True).distinct(),
+        "barangays": active.order_by("barangay").values_list("barangay", flat=True).distinct(),
+        "types": Facility.FacilityType.choices,
+        "city": city, "barangay": barangay, "ftype": ftype, "er_only": er_only,
+    })

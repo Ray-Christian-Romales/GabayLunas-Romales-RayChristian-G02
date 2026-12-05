@@ -28,6 +28,7 @@ urlpatterns = [
     path("reviewer/content/facilities/new/", views.facility_create, name="facility_create"),
     path("reviewer/content/facilities/<int:pk>/edit/", views.facility_edit, name="facility_edit"),
     path("reviewer/content/facilities/<int:pk>/delete/", views.facility_delete, name="facility_delete"),
+    path("facilities/", views.facility_directory, name="facility_directory"),
     path("gabay/", views.gabay_check, name="gabay_check"),
     path("gabay/results/", views.gabay_results, name="gabay_results"),
     path("history/", views.history_list, name="history"),

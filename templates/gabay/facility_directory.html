@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Facilities{% endblock %}
+{% block content %}
+<h1>Cebu hospitals and clinics</h1>
+<form method="get" class="card">
+  <select name="city"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}"{% if c == city %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <select name="barangay"><option value="">All barangays</option>{% for b in barangays %}<option value="{{ b }}"{% if b == barangay %} selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+  <select name="type"><option value="">All types</option>{% for v, label in types %}<option value="{{ v }}"{% if v == ftype %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label><input type="checkbox" name="er" value="1"{% if er_only %} checked{% endif %}> Emergency room only</label>
+  <button type="submit">Filter</button> <a href="{% url 'facility_directory' %}">Clear</a>
+</form>
+{% for f in facilities %}
+<div class="card"><b>{{ f.name }}</b> | {{ f.get_facility_type_display }}{% if f.has_er %} | <b>ER</b>{% endif %}{% if f.is_24_7 %} | 24/7{% endif %}
+  <p>{{ f.address }}, {{ f.barangay }}, {{ f.city }}</p>
+  <a class="btn" href="tel:{{ f.contact_number|cut:' ' }}">Call {{ f.contact_number }}</a>
+</div>
+{% empty %}<p>No facilities match your filters.</p>{% endfor %}
+{% endblock %}
