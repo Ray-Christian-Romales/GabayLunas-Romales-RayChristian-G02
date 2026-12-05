@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Dietary advice{% endblock %}
+{% block content %}
+<h1>Dietary advice: {{ illness.name }}</h1>
+<a class="btn" href="{% url 'diet_create' illness.pk %}">Add dietary entry</a> <a href="{% url 'illness_list' %}">Back</a>
+{% for g in items %}
+<div class="card"><b>{{ g.get_advice_type_display|upper }}</b> {{ g.food_item }} | <b>{{ g.status }}</b>
+  <p>{{ g.reason }}</p>
+  <span class="helptext">Submitted by {{ g.submitted_by.email }}</span>
+  {% if g.status == 'REJECTED' %}<div class="msg error">Rejected: {{ g.review_notes }} (edit and resubmit)</div>{% endif %}
+  <a href="{% url 'diet_edit' g.pk %}">Edit</a>
+  <form method="post" action="{% url 'diet_delete' g.pk %}" class="inline" onsubmit="return confirm('Delete this entry?')">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+</div>
+{% empty %}<p>No dietary entries yet.</p>{% endfor %}
+{% endblock %}

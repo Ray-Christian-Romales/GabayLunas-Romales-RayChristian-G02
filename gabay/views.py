@@ -249,3 +249,51 @@ def queue_reject(request, kind, pk):
             obj.save()
             messages.success(request, "Entry rejected with notes.")
     return redirect("review_queue")
+
+
+# ---------- Reviewer: dietary guidelines ----------
+@role_required("REVIEWER")
+def diet_list(request, illness_pk):
+    illness = get_object_or_404(Illness, pk=illness_pk)
+    items = illness.dietary_guidelines.select_related("submitted_by")
+    return render(request, "gabay/diet_list.html", {"illness": illness, "items": items})
+
+
+def _diet_form(request, illness, guideline=None):
+    form = DietaryGuidelineForm(request.POST or None, instance=guideline)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            obj = form.save(commit=False)
+            obj.illness = illness
+            obj.submitted_by = request.user
+            obj.status = Illness.Status.PENDING
+            obj.reviewed_by = None
+            obj.reviewed_at = None
+            obj.review_notes = ""
+            obj.save()
+        messages.success(request, "Dietary entry saved and set to PENDING.")
+        return redirect("diet_list", illness_pk=illness.pk)
+    title = "Edit dietary entry" if guideline else "Add dietary entry"
+    return render(request, "gabay/form.html",
+                  {"form": form, "title": title, "back": "diet_list", "back_arg": illness.pk})
+
+
+@role_required("REVIEWER")
+def diet_create(request, illness_pk):
+    return _diet_form(request, get_object_or_404(Illness, pk=illness_pk))
+
+
+@role_required("REVIEWER")
+def diet_edit(request, pk):
+    guideline = get_object_or_404(DietaryGuideline, pk=pk)
+    return _diet_form(request, guideline.illness, guideline)
+
+
+@role_required("REVIEWER")
+@require_POST
+def diet_delete(request, pk):
+    guideline = get_object_or_404(DietaryGuideline, pk=pk)
+    illness_pk = guideline.illness_id
+    guideline.delete()
+    messages.success(request, "Dietary entry deleted.")
+    return redirect("diet_list", illness_pk=illness_pk)
