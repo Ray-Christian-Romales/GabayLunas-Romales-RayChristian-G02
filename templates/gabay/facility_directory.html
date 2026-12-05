@@ -13,6 +13,7 @@
 <div class="card"><b>{{ f.name }}</b> | {{ f.get_facility_type_display }}{% if f.has_er %} | <b>ER</b>{% endif %}{% if f.is_24_7 %} | 24/7{% endif %}
   <p>{{ f.address }}, {{ f.barangay }}, {{ f.city }}</p>
   <a class="btn" href="tel:{{ f.contact_number|cut:' ' }}">Call {{ f.contact_number }}</a>
+  {% include "includes/bookmark_button.html" with kind="facility" obj_id=f.pk ids=bk.facility %}
 </div>
 {% empty %}<p>No facilities match your filters.</p>{% endfor %}
 {% endblock %}

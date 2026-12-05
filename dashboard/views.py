@@ -3,6 +3,7 @@ from django.shortcuts import redirect, render
 
 from accounts.decorators import DASHBOARD_BY_ROLE, role_required
 from gabay.models import DietaryGuideline, Illness, Medicine
+from gabay.utils import visible_bookmarks
 
 
 @login_required
@@ -12,7 +13,12 @@ def dashboard_redirect(request):
 
 @role_required("CITIZEN")
 def citizen_dashboard(request):
-    return render(request, "dashboard/citizen.html")
+    user = request.user
+    return render(request, "dashboard/citizen.html", {
+        "primary_contact": user.emergency_contacts.filter(is_primary=True).first(),
+        "recent_searches": user.search_logs.all()[:5],
+        "bookmarks": visible_bookmarks(user)[:5],
+    })
 
 
 @role_required("REVIEWER")

@@ -245,3 +245,25 @@ class EmergencyContact(models.Model):
 
     def __str__(self):
         return f"{self.contact_name} ({self.relationship})"
+
+
+class Bookmark(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookmarks")
+    facility = models.ForeignKey(Facility, null=True, blank=True, on_delete=models.CASCADE, related_name="bookmarks")
+    medicine = models.ForeignKey(Medicine, null=True, blank=True, on_delete=models.CASCADE, related_name="bookmarks")
+    illness = models.ForeignKey(Illness, null=True, blank=True, on_delete=models.CASCADE, related_name="bookmarks")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(facility__isnull=False, medicine__isnull=True, illness__isnull=True)
+                    | models.Q(facility__isnull=True, medicine__isnull=False, illness__isnull=True)
+                    | models.Q(facility__isnull=True, medicine__isnull=True, illness__isnull=False)),
+                name="ck_bookmark_exactly_one_item"),
+            models.UniqueConstraint(fields=["user", "facility"], name="uq_bookmark_user_facility"),
+            models.UniqueConstraint(fields=["user", "medicine"], name="uq_bookmark_user_medicine"),
+            models.UniqueConstraint(fields=["user", "illness"], name="uq_bookmark_user_illness"),
+        ]
